@@ -32,13 +32,16 @@
   </tr>
 </table>
 
+> [!TIP]
+> **Flujo instantáneo:** No necesitas abrir cuadros de diálogo; copia cualquier imagen o captura y presiona <kbd>Ctrl</kbd> + <kbd>V</kbd> en cualquier pantalla para cargarla al instante.
+
 ---
 
 ### Módulos y Diseño
 
-* **Conversor y Optimizador (`conversor.html`):** Transforma imágenes a **WebP**, **JPG** o **PNG** con perfiles listos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.
-* **Borrador de Textos IA (`borrador.html`):** Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos mediante *inpainting* local.
-* **Selector de Atmósfera:** Cambia en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
+* ◈ **Conversor y Optimizador** (`conversor.html`) — Transforma lotes a <kbd>WebP</kbd>, <kbd>JPG</kbd> o <kbd>PNG</kbd> con perfiles rápidos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.
+* ✦ **Borrador de Textos IA** (`borrador.html`) — Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos mediante *inpainting* local.
+* ◐ **Selector de Atmósfera** (`style.css`) — Alterna en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
 
 ---
 
