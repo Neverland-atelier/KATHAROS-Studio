@@ -37,16 +37,6 @@
 
 ---
 
-### Módulos y Diseño
-
-* <img src="https://img.shields.io/badge/01-Conversor_WebP-06B6D4?style=flat-square&labelColor=0F172A" alt="Conversor"> (`conversor.html`) — Transforma lotes a <kbd>WebP</kbd>, <kbd>JPG</kbd> o <kbd>PNG</kbd> con perfiles rápidos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.
-
-* <img src="https://img.shields.io/badge/02-Borrador_IA-D97706?style=flat-square&labelColor=0F172A" alt="Borrador IA"> (`borrador.html`) — Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos mediante *inpainting* local.
-
-* <img src="https://img.shields.io/badge/03-Atm%C3%B3sferas-E0004D?style=flat-square&labelColor=0F172A" alt="Atmósferas"> (`style.css`) — Alterna en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
-
----
-
 ### KATHAROS vs. Webs Online Comunes
 
 | Característica | ✦ KATHAROS Studio | Webs Online Comunes |
@@ -63,7 +53,8 @@
 ### Ejecución local
 
 ```bash
-git clone https://github.com
+git clone https://https://github.com
+
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
