@@ -1,3 +1,13 @@
+function makeThumb(img) {
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 96;
+  const ctx = c.getContext("2d");
+  const ratio = Math.max(96 / img.width, 96 / img.height);
+  const w = img.width * ratio, h = img.height * ratio;
+  ctx.drawImage(img, (96 - w) / 2, (96 - h) / 2, w, h);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+
 const exifDrop = document.getElementById('exif-drop');
 const exifInput = document.getElementById('exif-input');
 const resultsArea = document.getElementById('exif-results-area');
@@ -194,6 +204,7 @@ async function processFiles(fileList) {
             origName: file.name,
             cleanName: `${baseName}_sin_exif.${ext}`,
             cleanUrl,
+            thumbUrl: makeThumb(img),
             findings,
             dims: `${img.width}×${img.height}`
           });
@@ -222,7 +233,7 @@ function renderExifList() {
 
     row.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
-        <img src="${item.cleanUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
+        <img src="${item.thumbUrl || item.cleanUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
         <div>
           <div style="font-weight:600;font-size:14px;">${item.cleanName} <span style="opacity:0.6;font-weight:400;font-size:12px;">(${item.dims})</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${tagsHtml}</div>

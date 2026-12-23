@@ -1070,3 +1070,30 @@ body:not(.theme-studio) .drop-item:hover {
   font-size: 11px;
   opacity: 0.68;
 }
+
+/* Optimización de rendimiento GPU y fluidez */
+.ambient-glow {
+  will-change: transform;
+  transform: translateZ(0);
+  filter: blur(70px) !important;
+  opacity: 0.45 !important;
+}
+
+.glass-nav {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.tools-drop-menu {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  background: rgba(11, 15, 25, 0.97) !important;
+}
+
+.showcase-card,
+.wf-card,
+.photo-node,
+.res-box {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

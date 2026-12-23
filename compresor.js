@@ -1,3 +1,13 @@
+function makeThumb(img) {
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 96;
+  const ctx = c.getContext("2d");
+  const ratio = Math.max(96 / img.width, 96 / img.height);
+  const w = img.width * ratio, h = img.height * ratio;
+  ctx.drawImage(img, (96 - w) / 2, (96 - h) / 2, w, h);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+
 const compDrop = document.getElementById('comp-drop');
 const compInput = document.getElementById('comp-input');
 const qualityInput = document.getElementById('comp-quality');
@@ -184,6 +194,7 @@ function handleFiles(fileList) {
         origW: img.width,
         origH: img.height,
         outputUrl: null,
+        thumbUrl: makeThumb(img),
         outputSize: 0,
         outputW: img.width,
         outputH: img.height,
@@ -276,7 +287,7 @@ function renderList() {
 
     row.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;min-width:200px;flex:1;">
-        <img src="${item.outputUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
+        <img src="${item.thumbUrl || item.outputUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
         <div style="overflow:hidden;">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;">${item.outputName}</div>
           <div style="font-size:12px;opacity:0.7;margin-top:2px;">${item.origW}x${item.origH} -> <strong>${item.outputW}x${item.outputH} px</strong></div>
