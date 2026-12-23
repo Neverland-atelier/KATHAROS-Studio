@@ -291,3 +291,141 @@ function renderPalette() {
     swatchesGrid.appendChild(card);
   });
 }
+
+// ==========================================
+// CUENTAGOTAS INTERACTIVO SOBRE LA IMAGEN
+// ==========================================
+const inspectWrap = document.getElementById('img-inspect-wrap');
+const hoverLoupe = document.getElementById('hover-color-loupe');
+const loupeSwatch = document.getElementById('loupe-swatch');
+const loupeCode = document.getElementById('loupe-code');
+
+const sampleCanvas = document.createElement('canvas');
+const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+function getPixelUnderCursor(e) {
+  if (!currentImg) return null;
+  const rect = previewImg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+
+  // Calcular área real ocupada por la imagen dentro de object-fit: contain
+  const imgRatio = currentImg.width / currentImg.height;
+  const boxRatio = rect.width / rect.height;
+  let drawW = rect.width, drawH = rect.height, offsetX = 0, offsetY = 0;
+
+  if (imgRatio > boxRatio) {
+    drawH = rect.width / imgRatio;
+    offsetY = (rect.height - drawH) / 2;
+  } else {
+    drawW = rect.height * imgRatio;
+    offsetX = (rect.width - drawW) / 2;
+  }
+
+  const relX = e.clientX - rect.left - offsetX;
+  const relY = e.clientY - rect.top - offsetY;
+
+  if (relX < 0 || relY < 0 || relX > drawW || relY > drawH) return null;
+
+  if (sampleCanvas.width !== currentImg.width || sampleCanvas.height !== currentImg.height) {
+    sampleCanvas.width = currentImg.width;
+    sampleCanvas.height = currentImg.height;
+    sampleCtx.drawImage(currentImg, 0, 0);
+  }
+
+  const px = Math.min(currentImg.width - 1, Math.max(0, Math.floor((relX / drawW) * currentImg.width)));
+  const py = Math.min(currentImg.height - 1, Math.max(0, Math.floor((relY / drawH) * currentImg.height)));
+  const data = sampleCtx.getImageData(px, py, 1, 1).data;
+
+  return {
+    r: data[0],
+    g: data[1],
+    b: data[2],
+    hex: rgbToHex(data[0], data[1], data[2]),
+    rgbStr: `rgb(${data[0]}, ${data[1]}, ${data[2]})`,
+    hslStr: rgbToHsl(data[0], data[1], data[2])
+  };
+}
+
+if (inspectWrap) {
+  inspectWrap.addEventListener('mousemove', (e) => {
+    const color = getPixelUnderCursor(e);
+    if (!color) {
+      hoverLoupe.style.display = 'none';
+      return;
+    }
+    const mode = copyFormatSelect.value;
+    const label = mode === 'rgb' ? color.rgbStr : (mode === 'hsl' ? color.hslStr : color.hex);
+
+    hoverLoupe.style.display = 'flex';
+    hoverLoupe.style.left = `${e.clientX}px`;
+    hoverLoupe.style.top = `${e.clientY}px`;
+    loupeSwatch.style.background = color.hex;
+    loupeCode.textContent = label;
+  });
+
+  inspectWrap.addEventListener('mouseleave', () => {
+    hoverLoupe.style.display = 'none';
+  });
+
+  inspectWrap.addEventListener('click', (e) => {
+    const color = getPixelUnderCursor(e);
+    if (!color) return;
+
+    const mode = copyFormatSelect.value;
+    const codeText = mode === 'rgb' ? color.rgbStr : (mode === 'hsl' ? color.hslStr : color.hex);
+
+    // Añadir muestra manual al inicio de la paleta si no existe ya
+    const exists = extractedPalette.some(c => c.hex === color.hex && c.manual);
+    if (!exists) {
+      extractedPalette.unshift({
+        ...color,
+        pct: null,
+        manual: true
+      });
+      renderPalette();
+    }
+
+    navigator.clipboard.writeText(codeText);
+    showToast(`🖋️ Color capturado y copiado: ${codeText}`);
+  });
+}
+
+// Actualizar renderPalette para distinguir muestras manuales del cuentagotas
+const origRenderPalette = renderPalette;
+renderPalette = function() {
+  const mode = copyFormatSelect.value;
+  swatchesGrid.innerHTML = '';
+  paletteStrip.innerHTML = '';
+
+  extractedPalette.forEach(item => {
+    if (!item.manual) {
+      const seg = document.createElement('div');
+      seg.style.cssText = `flex: ${item.pct}; background: ${item.hex}; height: 100%;`;
+      paletteStrip.appendChild(seg);
+    }
+
+    const codeText = mode === 'rgb' ? item.rgbStr : (mode === 'hsl' ? item.hslStr : item.hex);
+    const subLabel = item.manual ? '🖋️ Muestra manual • Copiar' : `${item.pct}% de presencia • Copiar`;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.style.cssText = `display:flex;flex-direction:column;text-align:left;padding:0;border-radius:14px;overflow:hidden;border:1px solid ${item.manual ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.1)'};background:rgba(255,255,255,0.03);cursor:pointer;color:inherit;transition:transform 0.2s ease;`;
+    card.onmouseenter = () => card.style.transform = 'translateY(-3px)';
+    card.onmouseleave = () => card.style.transform = 'translateY(0)';
+
+    card.innerHTML = `
+      <div style="height: 68px; width: 100%; background: ${item.hex};"></div>
+      <div style="padding: 10px 12px;">
+        <div style="font-weight: 700; font-size: 13px; letter-spacing: 0.3px;">${codeText}</div>
+        <div style="font-size: 11px; opacity: 0.7; margin-top: 2px;">${subLabel}</div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      navigator.clipboard.writeText(codeText);
+      showToast(`Copiado: ${codeText}`);
+    });
+
+    swatchesGrid.appendChild(card);
+  });
+};
