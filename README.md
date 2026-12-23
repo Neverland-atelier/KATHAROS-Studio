@@ -3,10 +3,10 @@
 <img src="./header-cyan.png" alt="KATHAROS Studio" width="800">
 
 <p>
-  <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
-  <img src="https://img.shields.io/badge/L%C3%B3gica-JavaScript-7B2CBF?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Atm%C3%B3sferas-Studio_Cyan_%7C_Neon-E0004D?style=flat-square&logo=css3&logoColor=white" alt="Atmósferas">
-  <img src="https://img.shields.io/badge/Privacidad-0_Bytes_Subidos-10B981?style=flat-square" alt="Privacidad">
+  <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&labelColor=0F172A&logo=html5&logoColor=38BDF8" alt="HTML5 Canvas">
+  <img src="https://img.shields.io/badge/L%C3%B3gica-JavaScript_ES6-0284C7?style=flat-square&labelColor=0F172A&logo=javascript&logoColor=38BDF8" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Atm%C3%B3sferas-Studio_Cyan_%7C_Neon-D97706?style=flat-square&labelColor=0F172A&logo=css3&logoColor=FBBF24" alt="Atmósferas">
+  <img src="https://img.shields.io/badge/Privacidad-100%25_Local-0F172A?style=flat-square&labelColor=0F172A&color=1E293B" alt="Privacidad">
 </p>
 
 </div>
