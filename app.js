@@ -118,7 +118,7 @@ zipBtn.addEventListener('click', async () => {
   const zipUrl = URL.createObjectURL(content);
   const a = document.createElement('a');
   a.href = zipUrl;
-  a.download = 'pixelshift_optimizadas.zip';
+  a.download = 'katharos_optimizadas.zip';
   a.click();
   URL.revokeObjectURL(zipUrl);
   showToast('Descargando archivo ZIP...');
