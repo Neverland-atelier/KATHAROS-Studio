@@ -327,82 +327,9 @@ window.addEventListener("mouseup", () => {
 });
 
 // ==========================================
-// MOTOR NEURONAL MI-GAN v2 (28 MB - ONNX Web)
+// MOTOR RÁPIDO CONTENT-AWARE (0 MB • Cero Lag)
 // ==========================================
-const MIGAN_MODEL_URL = "./models/migan_pipeline_v2.onnx";
-let miganSession = null;
-
-async function getMiganSession() {
-  if (miganSession) return miganSession;
-
-  const statusBar = document.getElementById("ai-status-bar");
-  const statusText = document.getElementById("ai-status-text");
-  const progressEl = document.getElementById("ai-progress");
-
-  if (statusBar) statusBar.style.display = "flex";
-  if (statusText) statusText.textContent = "🧠 Descargando modelo IA (28 MB, solo la primera vez)...";
-
-  let modelBuffer;
-  const cacheName = "katharos-migan-v4";
-
-  try {
-    const cache = await caches.open(cacheName);
-    const cachedResp = await cache.match(MIGAN_MODEL_URL);
-
-    if (cachedResp) {
-      if (statusText) statusText.textContent = "⚡ Cargando IA desde caché local...";
-      if (progressEl) progressEl.value = 100;
-      modelBuffer = await cachedResp.arrayBuffer();
-    } else {
-      const response = await fetch(MIGAN_MODEL_URL);
-      if (!response.ok) throw new Error("HTTP " + response.status);
-
-      const contentLength = +response.headers.get("Content-Length") || 29460000;
-      const reader = response.body.getReader();
-      let received = 0;
-      const chunks = [];
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.length;
-        if (progressEl) {
-          const pct = Math.min(99, Math.round((received / contentLength) * 100));
-          progressEl.value = pct;
-          statusText.textContent = `🧠 Descargando IA: ${pct}% (${(received / 1048576).toFixed(1)} / 28.1 MB)`;
-        }
-      }
-
-      const fullArray = new Uint8Array(received);
-      let pos = 0;
-      for (const chunk of chunks) {
-        fullArray.set(chunk, pos);
-        pos += chunk.length;
-      }
-      modelBuffer = fullArray.buffer;
-
-      await cache.put(MIGAN_MODEL_URL, new Response(modelBuffer, {
-        headers: { "Content-Type": "application/octet-stream" }
-      }));
-    }
-
-    if (statusText) statusText.textContent = "⚙️ Iniciando red neuronal...";
-    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-
-    miganSession = await ort.InferenceSession.create(modelBuffer, {
-      executionProviders: ["wasm"]
-    });
-
-    if (statusBar) statusBar.style.display = "none";
-    return miganSession;
-  } catch (err) {
-    if (statusBar) statusBar.style.display = "none";
-    throw err;
-  }
-}
-
-cleanBtn.addEventListener("click", async () => {
+cleanBtn.addEventListener("click", () => {
   const w = imgCanvas.width;
   const h = imgCanvas.height;
   const maskData = maskCtx.getImageData(0, 0, w, h).data;
@@ -425,101 +352,141 @@ cleanBtn.addEventListener("click", async () => {
     return;
   }
 
-  cleanBtn.disabled = true;
-  const origBtnText = cleanBtn.textContent;
-  cleanBtn.textContent = "Reconstruyendo...";
+  const pad = 40;
+  const rx = Math.max(0, minX - pad);
+  const ry = Math.max(0, minY - pad);
+  const rw = Math.min(w - rx, (maxX - minX) + pad * 2);
+  const rh = Math.min(h - ry, (maxY - minY) + pad * 2);
 
-  try {
-    const session = await getMiganSession();
+  const cropImg = imgCtx.getImageData(rx, ry, rw, rh);
+  const cropMaskData = maskCtx.getImageData(rx, ry, rw, rh).data;
+  const data = cropImg.data;
+  let mask = new Uint8Array(rw * rh);
 
-    // Recorte cuadrado centrado en el trazo para conservar nitidez HD
-    const cx = Math.floor((minX + maxX) / 2);
-    const cy = Math.floor((minY + maxY) / 2);
-    const span = Math.max(512, (maxX - minX) + 80, (maxY - minY) + 80);
-    const boxSize = Math.min(Math.max(w, h), span);
+  for (let i = 0; i < rw * rh; i++) {
+    if (cropMaskData[i * 4 + 3] > 5) mask[i] = 1;
+  }
 
-    const sx = Math.max(0, Math.min(w - boxSize, cx - Math.floor(boxSize / 2)));
-    const sy = Math.max(0, Math.min(h - boxSize, cy - Math.floor(boxSize / 2)));
-    const sw = Math.min(w, boxSize);
-    const sh = Math.min(h, boxSize);
-
-    const SIZE = 512;
-    const tmpImg = document.createElement("canvas");
-    tmpImg.width = SIZE; tmpImg.height = SIZE;
-    const tImgCtx = tmpImg.getContext("2d");
-    tImgCtx.drawImage(imgCanvas, sx, sy, sw, sh, 0, 0, SIZE, SIZE);
-
-    const tmpMask = document.createElement("canvas");
-    tmpMask.width = SIZE; tmpMask.height = SIZE;
-    const tMaskCtx = tmpMask.getContext("2d");
-    tMaskCtx.drawImage(maskCanvas, sx, sy, sw, sh, 0, 0, SIZE, SIZE);
-
-    const pImg = tImgCtx.getImageData(0, 0, SIZE, SIZE).data;
-    const pMask = tMaskCtx.getImageData(0, 0, SIZE, SIZE).data;
-
-    // Máscara binaria dilatada (1 = borrar, 0 = mantener)
-    let eraseMask = new Uint8Array(SIZE * SIZE);
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      if (pMask[i * 4 + 3] > 10) eraseMask[i] = 1;
+  // Dilatar 6px para cubrir cualquier halo rojo/blanco alrededor de las letras
+  for (let d = 0; d < 6; d++) {
+    const dilated = new Uint8Array(mask);
+    for (let y = 0; y < rh; y++) {
+      for (let x = 0; x < rw; x++) {
+        const idx = y * rw + x;
+        if (mask[idx] === 1) {
+          if (x > 0) dilated[idx - 1] = 1;
+          if (x < rw - 1) dilated[idx + 1] = 1;
+          if (y > 0) dilated[idx - rw] = 1;
+          if (y < rh - 1) dilated[idx + rw] = 1;
+        }
+      }
     }
-    for (let d = 0; d < 3; d++) {
-      const dil = new Uint8Array(eraseMask);
-      for (let y = 1; y < SIZE - 1; y++) {
-        for (let x = 1; x < SIZE - 1; x++) {
-          const idx = y * SIZE + x;
-          if (eraseMask[idx] === 1) {
-            dil[idx - 1] = 1; dil[idx + 1] = 1;
-            dil[idx - SIZE] = 1; dil[idx + SIZE] = 1;
+    mask = dilated;
+  }
+
+  const originalMask = new Uint8Array(mask);
+
+  // Relleno por búsqueda de parches 5x5 sanos (no mezcla colores opuestos)
+  const patchRadius = 2;
+  const searchRadius = 24;
+  let remaining = true;
+  let pass = 0;
+  const maxPasses = Math.max(rw, rh) * 2;
+
+  while (remaining && pass < maxPasses) {
+    remaining = false;
+    pass++;
+    const nextMask = new Uint8Array(mask);
+
+    for (let y = 0; y < rh; y++) {
+      for (let x = 0; x < rw; x++) {
+        const idx = y * rw + x;
+        if (mask[idx] === 1) {
+          // Verificar si tiene al menos 2 vecinos sanos en 3x3
+          let knownCount = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < rw && ny >= 0 && ny < rh && mask[ny * rw + nx] === 0) {
+                knownCount++;
+              }
+            }
+          }
+
+          if (knownCount >= 2) {
+            // Buscar el parche 5x5 sano más parecido en el entorno
+            let bestErr = Infinity;
+            let bestR = 0, bestG = 0, bestB = 0;
+
+            for (let sy = Math.max(patchRadius, y - searchRadius); sy <= Math.min(rh - 1 - patchRadius, y + searchRadius); sy += 2) {
+              for (let sx = Math.max(patchRadius, x - searchRadius); sx <= Math.min(rw - 1 - patchRadius, x + searchRadius); sx += 2) {
+                // Asegurar que el parche candidato esté 100% fuera de la máscara original
+                let isCleanPatch = true;
+                for (let py = -patchRadius; py <= patchRadius; py++) {
+                  for (let px = -patchRadius; px <= patchRadius; px++) {
+                    if (originalMask[(sy + py) * rw + (sx + px)] === 1) {
+                      isCleanPatch = false;
+                      break;
+                    }
+                  }
+                  if (!isCleanPatch) break;
+                }
+                if (!isCleanPatch) continue;
+
+                // Comparar píxeles ya conocidos alrededor de (x,y) contra (sx,sy)
+                let err = 0;
+                let compared = 0;
+                for (let py = -patchRadius; py <= patchRadius; py++) {
+                  const ty = y + py;
+                  if (ty < 0 || ty >= rh) continue;
+                  for (let px = -patchRadius; px <= patchRadius; px++) {
+                    const tx = x + px;
+                    if (tx < 0 || tx >= rw) continue;
+                    const tIdx = ty * rw + tx;
+                    if (mask[tIdx] === 0) {
+                      const sIdx = (sy + py) * rw + (sx + px);
+                      const tp = tIdx * 4;
+                      const sp = sIdx * 4;
+                      err += Math.abs(data[tp] - data[sp]) + Math.abs(data[tp + 1] - data[sp + 1]) + Math.abs(data[tp + 2] - data[sp + 2]);
+                      compared++;
+                    }
+                  }
+                }
+
+                if (compared > 0) {
+                  const avgErr = err / compared;
+                  if (avgErr < bestErr) {
+                    bestErr = avgErr;
+                    const centerP = (sy * rw + sx) * 4;
+                    bestR = data[centerP];
+                    bestG = data[centerP + 1];
+                    bestB = data[centerP + 2];
+                  }
+                }
+              }
+            }
+
+            const p = idx * 4;
+            if (bestErr < Infinity) {
+              data[p] = bestR;
+              data[p + 1] = bestG;
+              data[p + 2] = bestB;
+            }
+            nextMask[idx] = 0;
+          } else {
+            remaining = true;
           }
         }
       }
-      eraseMask = dil;
     }
-
-    // Tensores uint8 exactos para migan_pipeline_v2.onnx:
-    // image: [1, 3, 512, 512] (0-255)
-    // mask:  [1, 1, 512, 512] (255 = conservar, 0 = rellenar)
-    const planeSize = SIZE * SIZE;
-    const imgTensorData = new Uint8Array(3 * planeSize);
-    const maskTensorData = new Uint8Array(planeSize);
-
-    for (let i = 0; i < planeSize; i++) {
-      imgTensorData[i] = pImg[i * 4];
-      imgTensorData[planeSize + i] = pImg[i * 4 + 1];
-      imgTensorData[planeSize * 2 + i] = pImg[i * 4 + 2];
-      maskTensorData[i] = eraseMask[i] === 1 ? 0 : 255;
-    }
-
-    const feeds = {
-      [session.inputNames[0]]: new ort.Tensor("uint8", imgTensorData, [1, 3, SIZE, SIZE]),
-      [session.inputNames[1]]: new ort.Tensor("uint8", maskTensorData, [1, 1, SIZE, SIZE])
-    };
-
-    const results = await session.run(feeds);
-    const outData = results[session.outputNames[0]].data;
-
-    const outImgData = tImgCtx.createImageData(SIZE, SIZE);
-    for (let i = 0; i < planeSize; i++) {
-      outImgData.data[i * 4] = outData[i];
-      outImgData.data[i * 4 + 1] = outData[planeSize + i];
-      outImgData.data[i * 4 + 2] = outData[planeSize * 2 + i];
-      outImgData.data[i * 4 + 3] = eraseMask[i] === 1 ? 255 : 0;
-    }
-    tImgCtx.putImageData(outImgData, 0, 0);
-
-    imgCtx.drawImage(tmpImg, 0, 0, SIZE, SIZE, sx, sy, sw, sh);
-
-    maskCtx.clearRect(0, 0, w, h);
-    undoStack.push(imgCtx.getImageData(0, 0, w, h));
-    updateDownloadLink();
-    showToast("✨ Texto eliminado con IA");
-  } catch (err) {
-    console.error("Error IA:", err);
-    showToast("❌ Error IA: " + err.message);
-  } finally {
-    cleanBtn.disabled = false;
-    cleanBtn.textContent = origBtnText;
+    mask.set(nextMask);
   }
+
+  imgCtx.putImageData(cropImg, rx, ry);
+  maskCtx.clearRect(0, 0, w, h);
+  undoStack.push(imgCtx.getImageData(0, 0, w, h));
+  updateDownloadLink();
+  showToast("✨ Selección limpiada al instante");
 });
 
 function updateDownloadLink() {
