@@ -875,3 +875,86 @@ input[type="range"]::-webkit-slider-thumb {
 /* Toast */
 .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface-elevated); color: var(--text); border: 1px solid var(--bright-primary); padding: 12px 18px; border-radius: 10px; font-size: 0.88rem; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 90; }
 .toast.show { transform: translateY(0); opacity: 1; }
+
+/* Animación Tarjeta 2: Compresor & Redimensionador */
+.compress-anim-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+}
+
+.res-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.4s ease;
+}
+
+.orig-box {
+  opacity: 0.72;
+  transform: scale(1.04);
+  animation: shrinkPulse 3.2s infinite ease-in-out;
+}
+
+.opt-box {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+  animation: popOpt 3.2s infinite ease-in-out;
+}
+
+.res-dim {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+.res-weight {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.res-weight.saved {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.compress-pulse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(14, 165, 233, 0.15);
+  color: #38bdf8;
+  animation: squeezeIcon 3.2s infinite ease-in-out;
+}
+
+@keyframes shrinkPulse {
+  0%, 100% { transform: scale(1.05); opacity: 0.75; }
+  50% { transform: scale(0.95); opacity: 0.55; }
+}
+
+@keyframes popOpt {
+  0%, 100% { transform: scale(0.98); }
+  50% { transform: scale(1.06); box-shadow: 0 0 18px rgba(16, 185, 129, 0.22); }
+}
+
+@keyframes squeezeIcon {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.82); }
+}
