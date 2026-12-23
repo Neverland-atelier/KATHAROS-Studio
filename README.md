@@ -9,6 +9,13 @@
   <img src="https://img.shields.io/badge/Privacidad-100%25_Local-0D9488?style=flat-square&labelColor=0F172A" alt="Privacidad">
 </p>
 
+
+<p>
+  <a href="https://neverland-atelier.github.io/KATHAROS-Studio/" target="_blank">
+    <img src="https://img.shields.io/badge/%E2%9C%A6_Abrir_KATHAROS_Studio-En_Vivo-06B6D4?style=for-the-badge&labelColor=0F172A" alt="Abrir KATHAROS Studio">
+  </a>
+</p>
+
 </div>
 
 <br>
