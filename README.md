@@ -1,61 +1,72 @@
 <div align="center">
 
-# KATHAROS Studio
+<h1>✦ KATHAROS Studio</h1>
 
-**Motor gráfico en navegador · Cero servidores · 100% Local**
+<p>
+  <strong>Domina tus imágenes con precisión de estudio.</strong><br>
+  Conversión por lotes, optimización WebP e <em>inpainting</em> local directo en tu navegador.
+</p>
 
-![HTML5](https://shields.io)
-![JavaScript](https://shields.io)
-![CSS3](https://shields.io)
-![Privacidad](https://shields.io)
-
-*Suite visual para dominar tus imágenes con precisión de estudio: optimiza lotes a WebP/JPG/PNG o elimina textos y marcas reconstruyendo la escena directamente en tu equipo.*
+<p>
+  <img src="https://shields.io" alt="HTML5 Canvas">
+  <img src="https://shields.io" alt="JavaScript">
+  <img src="https://shields.io" alt="CSS3">
+  <img src="https://shields.io" alt="100% Local">
+</p>
 
 </div>
 
 ---
 
-## Herramientas incluidas
+### ⚡ Flujo de trabajo en 3 pasos
 
-* **Conversor y Optimizador (`conversor.html`):** Convierte lotes ilimitados a **WebP**, **JPG** o **PNG**, redimensiona al instante con perfiles rápidos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), compara el resultado píxel por píxel y descarga suelto o en **ZIP**.
-* **Borrador de Textos IA (`borrador.html`):** Pinta con pincel ajustable sobre tipografías, subtítulos o logos encima de sujetos y fondos complejos para reconstruir la imagen limpiamente mediante *inpainting* local.
-* **Temas visuales dinámicos:** Alterna entre **Studio Cyan** (cian eléctrico y ámbar) y **Neon / Chic** (magenta y violeta neón) sobre una interfaz oscura de alto contraste.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>01 · Carga o pega</h4>
+      Arrastra carpetas completas o pega capturas directo desde tu portapapeles con <kbd>Ctrl</kbd> + <kbd>V</kbd>.
+    </td>
+    <td width="33%" valign="top">
+      <h4>02 · Optimiza o limpia</h4>
+      Ajusta calidad y tamaño en lote, o pasa el pincel sobre textos y logos para reconstruir el fondo.
+    </td>
+    <td width="33%" valign="top">
+      <h4>03 · Verifica y exporta</h4>
+      Compara el antes y después píxel por píxel y descarga suelto o empaquetado en <strong>ZIP</strong>.
+    </td>
+  </tr>
+</table>
 
-## Ventaja técnica: Procesamiento 100% local
+---
 
-| Característica | KATHAROS Studio | Webs online comunes |
+### 🎨 Módulos y Diseño
+
+* **⚡ Conversor y Optimizador (`conversor.html`):** Transforma imágenes a **WebP**, **JPG** o **PNG** con perfiles listos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.
+* **🪄 Borrador de Textos IA (`borrador.html`):** Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos.
+* **🌗 Selector de Atmósfera:** Cambia en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
+
+---
+
+### 🛡️ KATHAROS vs. Webs Online Comunes
+
+| Característica | ✦ KATHAROS Studio | Webs Online Comunes |
 | :--- | :--- | :--- |
-| **Privacidad de archivos** | **100% en tu dispositivo (0 Bytes enviados)** | Subidos a servidores de terceros |
-| **Límite de archivos por lote** | **Ilimitado (según tu memoria RAM)** | Máximo 3 a 5 fotos gratis |
-| **Ahorro promedio en WebP** | **Hasta -85% de peso sin perder nitidez** | Compresión restringida |
-| **Publicidad y esperas** | **Cero anuncios · Instantáneo (`Ctrl + V`)** | Colas de espera y pop-ups |
+| **Privacidad** | **0 Bytes enviados** (todo corre en tu RAM) | Archivos subidos a servidores externos |
+| **Límite por lote** | **Ilimitado** (según la capacidad de tu equipo) | Máximo 3 a 5 imágenes gratis |
+| **Velocidad y acceso** | **Instantáneo** · Cero anuncios ni esperas | Colas de procesamiento y pop-ups |
 
-## Estructura del proyecto
+---
 
-```text
-KATHAROS-Studio/
-├── index.html       # Hub principal y flujo de estudio en 3 pasos
-├── conversor.html   # Conversor y optimizador por lotes + ZIP
-├── borrador.html    # Borrador de textos y marcas con pincel ajustable
-├── borrador.js      # Motor de reconstrucción visual e inpainting local
-├── app.js           # Controladores, atajos (Ctrl+V) y selector de temas
-├── style.css        # Sistema visual (Studio Cyan & Neon / Chic)
-└── favicon.svg      # Identidad visual
+### 🚀 Ejecución local
+
+```bash
+git clone https://github.com
+cd KATHAROS-Studio
+python3 -m http.server 8000
 ```
-
-## Uso rápido
-
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com
-   ```
-2. Abre `index.html` directamente en tu navegador o levanta un servidor local:
-   ```bash
-   python3 -m http.server 8000
-   ```
 
 ---
 
 <div align="center">
-  Desarrollado por <strong>Neverland-atelier</strong> · Licencia <a href="LICENSE">MIT</a>
+  Parte del ecosistema <strong>Neverland-atelier</strong> · Licencia <a href="LICENSE">MIT</a>
 </div>
