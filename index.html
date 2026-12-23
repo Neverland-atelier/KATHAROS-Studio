@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelShift Studio — Suite Creativa Local</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="creative-studio">
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Overlay Drag & Drop directo desde la pantalla inicial -->
+  <div class="global-drop-overlay" id="hub-drop-overlay">
+    <div class="overlay-box">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin-bottom: 10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <h2>Suelta tu imagen aquí</h2>
+      <p>Se abrirá lista para editar en el estudio</p>
+    </div>
+  </div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name">Pixel<strong>Shift</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="conversor.html">Conversor</a>
+        <a href="borrador.html">Borrador IA</a>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Motor gráfico en navegador • Cero servidores</span>
+    </div>
+    <h1>Domina tus imágenes <br><span class="hero-highlight">con precisión de estudio</span></h1>
+    <p>
+      Optimiza peso y formatos en lote o elimina textos y marcas de agua sobre sujetos con procesamiento local. Todo en segundos y sin salir de tu equipo.
+    </p>
+  </header>
+  <main class="showcase-grid compact-grid">
+    
+    <!-- Tarjeta 1: Conversor y Optimizador -->
+    <a href="conversor.html" class="showcase-card card-primary">
+      <div class="visual-stage compact-stage">
+        <div class="file-stack">
+          <div class="stack-card back">
+            <span class="ext-tag png">PNG</span>
+            <span class="size-tag">3.8 MB</span>
+          </div>
+          <div class="stack-arrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+          <div class="stack-card front">
+            <span class="ext-tag webp">WEBP</span>
+            <span class="size-tag good">210 KB (-94%)</span>
+          </div>
+        </div>
+        <div class="stage-bar">
+          <div class="stage-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="card-details">
+        <div class="card-title-row">
+          <h2>Conversor y Optimizador</h2>
+          <span class="action-circle">↗</span>
+        </div>
+        <p>Convierte lotes a WebP, JPG o PNG, redimensiona al instante y compara el resultado pixel por pixel antes de descargar.</p>
+        <div class="card-tags">
+          <span>Lotes + ZIP</span>
+          <span>Comparador Visual</span>
+          <span>Ctrl + V</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Tarjeta 2: Borrador con Retrato Fijo + Texto que se borra solo -->
+    <a href="borrador.html" class="showcase-card card-secondary">
+      <div class="visual-stage compact-stage">
+        <div class="canvas-mockup">
+          <div class="portrait-backdrop"></div>
+          <svg class="fixed-portrait" viewBox="0 0 120 100" fill="none">
+            <circle cx="60" cy="34" r="16" fill="currentColor"/>
+            <path d="M26 96C26 74 41 60 60 60C79 60 94 74 94 96" fill="currentColor"/>
+          </svg>
+
+          <div class="text-overlay-target">
+            <div class="realistic-caption">
+              <span class="caption-tag">TXT</span>
+              <span>@estudio_raw • 2026</span>
+            </div>
+            <div class="caption-scanner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-details">
+        <div class="card-title-row">
+          <h2>Borrador de Textos IA</h2>
+          <span class="action-circle">↗</span>
+        </div>
+        <p>Pinta sobre textos, subtítulos o logos encima de personas y fondos complejos para reconstruir la imagen limpiamente.</p>
+        <div class="card-tags">
+          <span>Inpainting Local</span>
+          <span>Pincel Ajustable</span>
+          <span>Alta Resolución</span>
+        </div>
+      </div>
+    </a>
+
+  </main>
+
+  <div class="quick-drop-hint">
+    Tip: Arrastra cualquier imagen directamente sobre esta pantalla para abrirla en el estudio
+  </div>
+
+  <!-- Banda de Métricas -->
+  <section class="studio-metrics">
+    <div class="metric-card">
+      <strong>0 Bytes</strong>
+      <span>Enviados a servidores externos</span>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-card">
+      <strong>-85% Peso</strong>
+      <span>Ahorro promedio exportando en WebP</span>
+    </div>
+    <div class="metric-divider"></div>
+    <div class="metric-card">
+      <strong>Nativo HTML5</strong>
+      <span>Procesamiento directo en memoria RAM</span>
+    </div>
+  </section>
+
+  <!-- Flujo de Trabajo -->
+  <section class="workflow-section">
+    <div class="section-header-sm">
+      <span>FLUJO DE ESTUDIO</span>
+      <h3>De archivo pesado a listo para producción en tres pasos</h3>
+    </div>
+
+    <div class="workflow-grid">
+      <div class="wf-card">
+        <span class="wf-num">01</span>
+        <h4>Carga o pega al instante</h4>
+        <p>Arrastra carpetas completas o pega capturas directo desde tu portapapeles con <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">02</span>
+        <h4>Optimiza o limpia sujetos</h4>
+        <p>Ajusta calidad y dimensiones en lote, o pasa el pincel sobre textos para reconstruir el fondo.</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">03</span>
+        <h4>Verifica y exporta</h4>
+        <p>Usa el divisor antes/después para confirmar nitidez y descarga suelto o empaquetado en ZIP.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparativa Pro vs Webs Tradicionales -->
+  <section class="workflow-section">
+    <div class="section-header-sm">
+      <span>VENTAJA TÉCNICA</span>
+      <h3>Por qué trabajar en entorno local</h3>
+    </div>
+
+    <div class="compare-table-card">
+      <div class="ct-row ct-head">
+        <span>Característica</span>
+        <span class="ct-studio">PixelShift Studio</span>
+        <span class="ct-other">Webs Online Comunes</span>
+      </div>
+      <div class="ct-row">
+        <span>Privacidad de archivos</span>
+        <span class="ct-studio">100% en tu dispositivo</span>
+        <span class="ct-other">Subidos a servidores de terceros</span>
+      </div>
+      <div class="ct-row">
+        <span>Límite de archivos por lote</span>
+        <span class="ct-studio">Ilimitado (según tu RAM)</span>
+        <span class="ct-other">Máximo 3 a 5 fotos gratis</span>
+      </div>
+      <div class="ct-row">
+        <span>Publicidad y tiempos de espera</span>
+        <span class="ct-studio">Cero anuncios • Instantáneo</span>
+        <span class="ct-other">Colas de espera y pop-ups</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer pro-footer">
+    <div class="footer-inner">
+      <span><strong>PixelShift Studio</strong> <span class="ver-tag">v1.0</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+      const body = document.body;
+      const hubOverlay = document.getElementById('hub-drop-overlay');
+      let dragCount = 0;
+
+      function updateFavicon(theme) {
+        const fav = document.getElementById('dynamic-favicon');
+        if (!fav) return;
+        const c1 = theme === 'studio' ? '#0ea5e9' : '#e11900';
+        const c2 = theme === 'studio' ? '#f59e0b' : '#7e00bf';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 32, 32);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 32, 32, 8);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(7, 11); ctx.lineTo(7, 7); ctx.lineTo(11, 7);
+        ctx.moveTo(21, 7); ctx.lineTo(25, 7); ctx.lineTo(25, 11);
+        ctx.moveTo(25, 21); ctx.lineTo(25, 25); ctx.lineTo(21, 25);
+        ctx.moveTo(11, 25); ctx.lineTo(7, 25); ctx.lineTo(7, 21);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(16, 9.5);
+        ctx.lineTo(17.8, 14.2);
+        ctx.lineTo(22.5, 16);
+        ctx.lineTo(17.8, 17.8);
+        ctx.lineTo(16, 22.5);
+        ctx.lineTo(14.2, 17.8);
+        ctx.lineTo(9.5, 16);
+        ctx.lineTo(14.2, 14.2);
+        ctx.closePath();
+        ctx.fill();
+
+        fav.href = canvas.toDataURL('image/png');
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'studio') {
+          body.classList.add('theme-studio');
+          themeLabel.textContent = 'Studio Cyan';
+        } else {
+          body.classList.remove('theme-studio');
+          themeLabel.textContent = 'Neon / Chic';
+        }
+        updateFavicon(theme);
+      }
+
+      const savedTheme = localStorage.getItem('pixelshift-theme') || 'neon';
+      applyTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        body.classList.remove('theme-transitioning');
+        void body.offsetWidth;
+        body.classList.add('theme-transitioning');
+
+        const nextTheme = body.classList.contains('theme-studio') ? 'neon' : 'studio';
+        localStorage.setItem('pixelshift-theme', nextTheme);
+        applyTheme(nextTheme);
+      });
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCount++;
+        hubOverlay.classList.add('active');
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCount--;
+        if (dragCount <= 0) {
+          dragCount = 0;
+          hubOverlay.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => e.preventDefault());
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCount = 0;
+        hubOverlay.classList.remove('active');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            sessionStorage.setItem('pixelshift-handoff-img', reader.result);
+            sessionStorage.setItem('pixelshift-handoff-name', file.name);
+            window.location.href = 'conversor.html';
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
