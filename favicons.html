@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Favicons & PWA — KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="creative-studio">
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <div class="tools-dropdown">
+          <button type="button" class="tools-drop-btn" aria-expanded="false">
+            <span>Herramientas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tools-drop-menu">
+            <a href="conversor.html" class="drop-item">
+              <span class="drop-title">Conversor de Formatos</span>
+              <span class="drop-sub">WebP, JPG, PNG en lote + ZIP</span>
+            </a>
+            <a href="compresor.html" class="drop-item">
+              <span class="drop-title">Compresor & Escala</span>
+              <span class="drop-sub">Reduce MB y ajusta resoluciones</span>
+            </a>
+            <a href="paleta.html" class="drop-item">
+              <span class="drop-title">Extractor de Paleta</span>
+              <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
+            </a>
+            <a href="privacidad.html" class="drop-item">
+              <span class="drop-title">Limpiador EXIF</span>
+              <span class="drop-sub">Elimina GPS y metadatos ocultos</span>
+            </a>
+            <a href="favicons.html" class="drop-item">
+              <span class="drop-title">Generador de Favicons</span>
+              <span class="drop-sub">Pack PWA, iOS y etiquetas HTML</span>
+            </a>
+          </div>
+        </div>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h6v6H9z"/></svg>
+      <span>Desarrollo Web • Kit de Iconos & PWA</span>
+    </div>
+    <h1>Genera tu pack de favicons <br><span class="hero-highlight">listo para producción web</span></h1>
+    <p>
+      Crea todos los tamaños oficiales para navegadores, Apple Touch, Android y archivos manifest.webmanifest en un solo ZIP.
+    </p>
+  </header>
+
+  <main class="app-wrapper">
+    <div class="app-card">
+
+      <div class="controls">
+        <div class="control-group">
+          <label for="fav-app-name">Nombre de tu sitio / app</label>
+          <input type="text" id="fav-app-name" value="Mi Proyecto Web" style="padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.25); color: inherit; font-size: 14px;">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="fav-radius">Bordes redondeados</label>
+            <span class="quality-badge"><strong id="fav-radius-val">20</strong> %</span>
+          </div>
+          <input type="range" id="fav-radius" min="0" max="50" value="20">
+        </div>
+
+        <div class="control-group">
+          <label for="fav-bg-mode">Fondo del icono</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="fav-bg-mode">
+              <option value="transparent" selected>Transparente</option>
+              <option value="solid">Color sólido</option>
+            </select>
+            <input type="color" id="fav-bg-color" value="#0f172a" style="width: 38px; height: 38px; border: none; border-radius: 8px; background: transparent; cursor: pointer; display: none;">
+          </div>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="fav-drop">
+        <div class="drop-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p><strong>Arrastra tu logotipo aquí</strong>, haz clic o pega con <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+        <span class="hint">Recomendado: imagen cuadrada de al menos 512×512 px</span>
+        <input type="file" id="fav-input" accept="image/*" hidden>
+      </div>
+
+      <div id="fav-workspace" style="display: none; margin-top: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 18px;">
+          
+          <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.65; margin-bottom: 10px;">Vista previa en pestaña</div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px 10px 0 0; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.12); max-width: 240px;">
+              <img id="preview-tab-icon" style="width: 18px; height: 18px; object-fit: contain;">
+              <span id="preview-tab-title" style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;">Mi Proyecto Web</span>
+              <span style="font-size: 12px; opacity: 0.5;">×</span>
+            </div>
+          </div>
+
+          <div style="padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.65; margin-bottom: 10px;">Archivos incluidos en el ZIP</div>
+            <div id="fav-sizes-preview" style="display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;"></div>
+          </div>
+        </div>
+
+        <div style="padding: 14px 16px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 700; opacity: 0.8;">Etiquetas HTML para tu &lt;head&gt;</span>
+            <button type="button" class="btn btn-secondary" id="copy-html-tags-btn" style="padding: 5px 10px; font-size: 12px;">Copiar código</button>
+          </div>
+          <pre id="fav-html-snippet" style="margin: 0; font-size: 12px; color: #38bdf8; overflow-x: auto; line-height: 1.5;"></pre>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-secondary" id="fav-new-btn">Cambiar logotipo</button>
+          <button type="button" class="btn btn-success" id="download-fav-zip-btn">Descargar Pack Completo (.ZIP)</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <section class="workflow-section" style="margin-top: 32px;">
+    <div class="section-header-sm">
+      <span>GUÍA DE CONTROLES</span>
+      <h3>Qué genera exactamente este kit web</h3>
+    </div>
+    <div class="workflow-grid">
+      <div class="wf-card">
+        <span class="wf-num">5 TAMAÑOS</span>
+        <h4>Iconos multi-dispositivo</h4>
+        <p>Exporta automáticamente <strong>16×16</strong>, <strong>32×32</strong>, <strong>180×180</strong> (Apple iOS), <strong>192×192</strong> y <strong>512×512</strong> (Android/PWA).</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">MANIFEST</span>
+        <h4>Archivo PWA configurado</h4>
+        <p>Incluye un <code>site.webmanifest</code> listo con el nombre de tu aplicación y las rutas exactas de los iconos.</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">HTML HEAD</span>
+        <h4>Código listo para pegar</h4>
+        <p>Copia las etiquetas <code>&lt;link&gt;</code> exactas para pegarlas en tu archivo <code>index.html</code> sin errores de ruta.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="workflow-section" style="margin-top: 24px;">
+    <div class="section-header-sm">
+      <span>¿POR QUÉ USAR UN PACK DE FAVICONS?</span>
+      <h3>Ventajas técnicas para tus sitios y apps</h3>
+    </div>
+    <div class="workflow-grid">
+      <div class="wf-card">
+        <span class="wf-num">NITIDEZ</span>
+        <h4>Sin bordes pixelados en móviles</h4>
+        <p>Un solo archivo pequeño se ve borroso al guardar tu web en la pantalla de inicio de iPhone o Android. Tener cada resolución garantiza máxima definición.</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">MARCA</span>
+        <h4>Identidad profesional en pestañas</h4>
+        <p>Destaca tu proyecto entre decenas de pestañas abiertas con un icono recortado y adaptado a cualquier fondo claro u oscuro.</p>
+      </div>
+      <div class="wf-card">
+        <span class="wf-num">1 CLIC</span>
+        <h4>Ahorro de tiempo en desarrollo</h4>
+        <p>Evita exportar manualmente 5 archivos distintos en editores externos: descarga todo estructurado en un único ZIP.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer pro-footer">
+    <div class="footer-inner">
+      <span><strong>KATHAROS Studio</strong> <span class="ver-tag">v1.4</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="favicons.js"></script>
+</body>
+</html>
