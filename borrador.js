@@ -337,7 +337,7 @@ cleanBtn.addEventListener("click", () => {
   let minX = w, minY = h, maxX = 0, maxY = 0, hasMask = false;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (maskData[(y * w + x) * 4 + 3] > 5) {
+      if (maskData[(y * w + x) * 4 + 3] > 0) {
         hasMask = true;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -371,9 +371,9 @@ cleanBtn.addEventListener("click", () => {
   // Máscara inicial + dilatación de 5px para comer halos JPG rojos/oscuros
   let rawMask = new Uint8Array(size);
   for (let i = 0; i < size; i++) {
-    if (cropMaskData[i * 4 + 3] > 5) rawMask[i] = 1;
+    if (cropMaskData[i * 4 + 3] > 0) rawMask[i] = 1;
   }
-  for (let d = 0; d < 7; d++) {
+  for (let d = 0; d < 10; d++) {
     const dil = new Uint8Array(rawMask);
     for (let y = 0; y < rh; y++) {
       for (let x = 0; x < rw; x++) {
