@@ -1,67 +1,27 @@
-<div align="center">
-  <img src="./banner.svg" alt="KATHAROS Studio Banner" width="100%">
-</div>
+# KATHAROS Studio
 
-<br>
+> Suite web de edición, optimización y limpieza visual **100% local**.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>◈ Conversor y Optimizador</h3>
-      <p>Transforma lotes ilimitados a <strong>WebP</strong>, <strong>JPG</strong> o <strong>PNG</strong> reduciendo hasta un <strong>85% el peso</strong> sin perder nitidez.</p>
-      <ul>
-        <li>Perfiles instantáneos: <em>Web Ligero</em>, <em>Alta Calidad</em> y <em>Redes</em></li>
-        <li>Comparador visual antes/después píxel por píxel</li>
-        <li>Exportación individual o empaquetado en <strong>ZIP</strong></li>
-      </ul>
-      <code>conversor.html</code>
-    </td>
-    <td width="50%" valign="top">
-      <h3>✦ Borrador de Textos IA</h3>
-      <p>Elimina tipografías, subtítulos, logos o marcas de agua reconstruyendo sujetos y fondos complejos de forma local.</p>
-      <ul>
-        <li>Pincel de grosor ajustable en tiempo real</li>
-        <li>Algoritmo de <em>inpainting</em> directo en navegador</li>
-        <li>Mantiene la resolución original del archivo</li>
-      </ul>
-      <code>borrador.html</code>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>◐ Atmósferas de Estudio</h3>
-      <p>Interfaz oscura de alto contraste diseñada para largas sesiones de edición visual con cambio de paleta en un clic:</p>
-      <ul>
-        <li><strong>Studio Cyan:</strong> Cian eléctrico, ámbar y azul profundo</li>
-        <li><strong>Neon / Chic:</strong> Magenta vibrante, violeta y negro espacial</li>
-      </ul>
-      <code>style.css</code>
-    </td>
-    <td width="50%" valign="top">
-      <h3>⏣ Privacidad por Arquitectura</h3>
-      <p>A diferencia de las webs tradicionales con colas y límites de 3 fotos, tus archivos nunca salen de tu equipo:</p>
-      <ul>
-        <li><strong>0 Bytes</strong> enviados a servidores externos</li>
-        <li>Soporte directo para arrastrar carpetas o pegar con <kbd>Ctrl</kbd> + <kbd>V</kbd></li>
-        <li>Sin cuentas, sin marcas de agua y sin esperas</li>
-      </ul>
-      <code>app.js</code> · <code>borrador.js</code>
-    </td>
-  </tr>
-</table>
+**KATHAROS** (del griego *Καθαρός*: puro, limpio) procesa tus imágenes directamente en la memoria de tu navegador usando **HTML5 Canvas**, sin subir un solo byte a servidores externos ni imponer límites de archivos.
 
-<br>
+### Qué puedes hacer
 
-<div align="center">
+* **Conversor y Optimizador (`conversor.html`):** Transforma lotes completos a **WebP**, **JPG** o **PNG** con perfiles listos (*Web Ligero*, *Alta Calidad*, *Redes*), compara el antes y después píxel por píxel y exporta suelto o en **ZIP**.
+* **Borrador de Textos IA (`borrador.html`):** Pinta con pincel ajustable sobre tipografías, subtítulos o marcas de agua para reconstruir sujetos y fondos complejos mediante *inpainting* local.
+* **Atmósferas visuales (`style.css`):** Alterna en un clic entre **Studio Cyan** (cian eléctrico y ámbar) y **Neon / Chic** (magenta y violeta neón).
+* **Flujo sin fricción:** Arrastra carpetas completas o pega capturas directo desde el portapapeles con `Ctrl + V`.
 
-### Despliegue instantáneo
+### Cómo abrirlo
 
-```bash
-git clone https://github.com && cd KATHAROS-Studio && python3 -m http.server 8000
-```
+1. Clona el repositorio:
+   ```bash
+   git clone https://github.com
+   ```
+2. Abre `index.html` en tu navegador o inicia un servidor local:
+   ```bash
+   python3 -m http.server 8000
+   ```
 
-<br>
+---
 
-<sub><strong>KATHAROS Studio</strong> · Diseñado y construido por <a href="https://github.com">Neverland-atelier</a> bajo licencia <a href="LICENSE">MIT</a></sub>
-
-</div>
+Desarrollado por **Neverland-atelier** · Licencia [MIT](LICENSE)
