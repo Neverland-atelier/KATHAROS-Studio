@@ -133,6 +133,46 @@
       80% { opacity: 1; }
       100% { left: 52px; background: #34d399; transform: scale(0.75); opacity: 0; }
     }
+  
+    /* Refinamientos UI Fase 1 */
+    .theme-btn {
+      background: transparent !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 5px 10px !important;
+      font-size: 12px !important;
+      opacity: 0.82;
+      transition: all 0.25s ease;
+    }
+    .theme-btn:hover {
+      opacity: 1;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+    }
+    .card-cta-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      transition: color 0.25s ease;
+    }
+    .showcase-card:hover .card-cta-label {
+      color: #ffffff;
+    }
+    /* Acento amarillo/ámbar en Studio Cyan para coherencia con el título */
+    body.theme-studio .showcase-card:hover {
+      border-color: rgba(245, 158, 11, 0.45) !important;
+      box-shadow: 0 12px 32px rgba(14, 165, 233, 0.14), 0 0 0 1px rgba(245, 158, 11, 0.2) !important;
+    }
+    body.theme-studio .showcase-card:hover .action-circle {
+      background: linear-gradient(135deg, #0ea5e9, #f59e0b) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+    body.theme-studio .card-tags span {
+      border-color: rgba(245, 158, 11, 0.22);
+    }
   </style>
 </head>
 <body class="creative-studio">
@@ -213,7 +253,7 @@
       <div class="card-details">
         <div class="card-title-row">
           <h2>Conversor y Optimizador</h2>
-          <span class="action-circle">↗</span>
+          <span class="card-cta-label">Abrir herramienta <span class="action-circle">↗</span></span>
         </div>
         <p>Convierte lotes a WebP, JPG o PNG, redimensiona al instante y compara el resultado pixel por pixel antes de descargar.</p>
         <div class="card-tags">
@@ -276,7 +316,7 @@
       <div class="card-details">
         <div class="card-title-row">
           <h2>Compresor y Redimensionador</h2>
-          <span class="action-circle">↗</span>
+          <span class="card-cta-label">Abrir herramienta <span class="action-circle">↗</span></span>
         </div>
         <p>Reduce el peso de fotos pesadas y ajusta resoluciones web en lote sin perder nitidez ni subir archivos a la nube.</p>
         <div class="card-tags">
