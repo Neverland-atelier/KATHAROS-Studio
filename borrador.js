@@ -327,37 +327,37 @@ window.addEventListener("mouseup", () => {
 });
 
 // ==========================================
-// MOTOR NEURONAL LaMa (ONNX Runtime Web)
+// MOTOR NEURONAL MI-GAN v2 (28 MB - ONNX Web)
 // ==========================================
-const LAMA_MODEL_URL = "https://huggingface.co/CyberTimon/RapidRAW-Models/resolve/main/lama_fp16.onnx";
-let lamaSession = null;
+const MIGAN_MODEL_URL = "https://huggingface.co";
+let miganSession = null;
 
-async function getLamaSession() {
-  if (lamaSession) return lamaSession;
+async function getMiganSession() {
+  if (miganSession) return miganSession;
 
   const statusBar = document.getElementById("ai-status-bar");
   const statusText = document.getElementById("ai-status-text");
   const progressEl = document.getElementById("ai-progress");
 
   if (statusBar) statusBar.style.display = "flex";
-  if (statusText) statusText.textContent = "🧠 Descargando LaMa IA (112 MB, se guarda en caché)...";
+  if (statusText) statusText.textContent = "🧠 Descargando modelo IA (28 MB, solo la primera vez)...";
 
   let modelBuffer;
-  const cacheName = "katharos-ai-models-v2";
+  const cacheName = "katharos-migan-v1";
 
   try {
     const cache = await caches.open(cacheName);
-    const cachedResp = await cache.match(LAMA_MODEL_URL);
+    const cachedResp = await cache.match(MIGAN_MODEL_URL);
 
     if (cachedResp) {
-      if (statusText) statusText.textContent = "⚡ Cargando LaMa desde caché local...";
+      if (statusText) statusText.textContent = "⚡ Cargando IA desde caché local...";
       if (progressEl) progressEl.value = 100;
       modelBuffer = await cachedResp.arrayBuffer();
     } else {
-      const response = await fetch(LAMA_MODEL_URL);
+      const response = await fetch(MIGAN_MODEL_URL);
       if (!response.ok) throw new Error("HTTP " + response.status);
 
-      const contentLength = +response.headers.get("Content-Length") || 117000000;
+      const contentLength = +response.headers.get("Content-Length") || 29460000;
       const reader = response.body.getReader();
       let received = 0;
       const chunks = [];
@@ -370,7 +370,7 @@ async function getLamaSession() {
         if (progressEl) {
           const pct = Math.min(99, Math.round((received / contentLength) * 100));
           progressEl.value = pct;
-          statusText.textContent = `🧠 Descargando LaMa IA: ${pct}% (${(received/1048576).toFixed(1)} MB)...`;
+          statusText.textContent = `🧠 Descargando IA: ${pct}% (${(received / 1048576).toFixed(1)} / 28.1 MB)`;
         }
       }
 
@@ -382,22 +382,20 @@ async function getLamaSession() {
       }
       modelBuffer = fullArray.buffer;
 
-      await cache.put(LAMA_MODEL_URL, new Response(modelBuffer, {
+      await cache.put(MIGAN_MODEL_URL, new Response(modelBuffer, {
         headers: { "Content-Type": "application/octet-stream" }
       }));
     }
 
-    if (statusText) statusText.textContent = "⚙️ Inicializando motor neuronal...";
+    if (statusText) statusText.textContent = "⚙️ Iniciando red neuronal...";
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
-    try {
-      lamaSession = await ort.InferenceSession.create(modelBuffer, { executionProviders: ["webgpu"] });
-    } catch {
-      lamaSession = await ort.InferenceSession.create(modelBuffer, { executionProviders: ["wasm"] });
-    }
+    miganSession = await ort.InferenceSession.create(modelBuffer, {
+      executionProviders: ["wasm"]
+    });
 
     if (statusBar) statusBar.style.display = "none";
-    return lamaSession;
+    return miganSession;
   } catch (err) {
     if (statusBar) statusBar.style.display = "none";
     throw err;
@@ -429,18 +427,19 @@ cleanBtn.addEventListener("click", async () => {
 
   cleanBtn.disabled = true;
   const origBtnText = cleanBtn.textContent;
-  cleanBtn.textContent = "Procesando IA...";
+  cleanBtn.textContent = "Reconstruyendo...";
 
   try {
-    const session = await getLamaSession();
+    const session = await getMiganSession();
 
+    // Recorte cuadrado centrado en el trazo para conservar nitidez HD
     const cx = Math.floor((minX + maxX) / 2);
     const cy = Math.floor((minY + maxY) / 2);
-    const span = Math.max(512, (maxX - minX) + 96, (maxY - minY) + 96);
+    const span = Math.max(512, (maxX - minX) + 80, (maxY - minY) + 80);
     const boxSize = Math.min(Math.max(w, h), span);
 
-    let sx = Math.max(0, Math.min(w - boxSize, cx - Math.floor(boxSize / 2)));
-    let sy = Math.max(0, Math.min(h - boxSize, cy - Math.floor(boxSize / 2)));
+    const sx = Math.max(0, Math.min(w - boxSize, cx - Math.floor(boxSize / 2)));
+    const sy = Math.max(0, Math.min(h - boxSize, cy - Math.floor(boxSize / 2)));
     const sw = Math.min(w, boxSize);
     const sh = Math.min(h, boxSize);
 
@@ -458,64 +457,53 @@ cleanBtn.addEventListener("click", async () => {
     const pImg = tImgCtx.getImageData(0, 0, SIZE, SIZE).data;
     const pMask = tMaskCtx.getImageData(0, 0, SIZE, SIZE).data;
 
-    let binMask = new Uint8Array(SIZE * SIZE);
+    // Máscara binaria dilatada (1 = borrar, 0 = mantener)
+    let eraseMask = new Uint8Array(SIZE * SIZE);
     for (let i = 0; i < SIZE * SIZE; i++) {
-      if (pMask[i * 4 + 3] > 10) binMask[i] = 1;
+      if (pMask[i * 4 + 3] > 10) eraseMask[i] = 1;
     }
     for (let d = 0; d < 3; d++) {
-      const dil = new Uint8Array(binMask);
+      const dil = new Uint8Array(eraseMask);
       for (let y = 1; y < SIZE - 1; y++) {
         for (let x = 1; x < SIZE - 1; x++) {
           const idx = y * SIZE + x;
-          if (binMask[idx] === 1) {
+          if (eraseMask[idx] === 1) {
             dil[idx - 1] = 1; dil[idx + 1] = 1;
             dil[idx - SIZE] = 1; dil[idx + SIZE] = 1;
           }
         }
       }
-      binMask = dil;
+      eraseMask = dil;
     }
 
+    // Tensores uint8 exactos para migan_pipeline_v2.onnx:
+    // image: [1, 3, 512, 512] (0-255)
+    // mask:  [1, 1, 512, 512] (255 = conservar, 0 = rellenar)
     const planeSize = SIZE * SIZE;
-    const feeds = {};
+    const imgTensorData = new Uint8Array(3 * planeSize);
+    const maskTensorData = new Uint8Array(planeSize);
 
-    if (session.inputNames.length >= 2) {
-      const imgData = new Float32Array(3 * planeSize);
-      const maskFloat = new Float32Array(planeSize);
-      for (let i = 0; i < planeSize; i++) {
-        imgData[i] = pImg[i * 4] / 255.0;
-        imgData[planeSize + i] = pImg[i * 4 + 1] / 255.0;
-        imgData[planeSize * 2 + i] = pImg[i * 4 + 2] / 255.0;
-        maskFloat[i] = binMask[i];
-      }
-      feeds[session.inputNames[0]] = new ort.Tensor("float32", imgData, [1, 3, SIZE, SIZE]);
-      feeds[session.inputNames[1]] = new ort.Tensor("float32", maskFloat, [1, 1, SIZE, SIZE]);
-    } else {
-      const inputTensorData = new Float32Array(4 * planeSize);
-      for (let i = 0; i < planeSize; i++) {
-        const m = binMask[i];
-        const keep = m === 1 ? 0.0 : 1.0;
-        inputTensorData[i] = (pImg[i * 4] / 255.0) * keep;
-        inputTensorData[planeSize + i] = (pImg[i * 4 + 1] / 255.0) * keep;
-        inputTensorData[planeSize * 2 + i] = (pImg[i * 4 + 2] / 255.0) * keep;
-        inputTensorData[planeSize * 3 + i] = m;
-      }
-      feeds[session.inputNames[0]] = new ort.Tensor("float32", inputTensorData, [1, 4, SIZE, SIZE]);
+    for (let i = 0; i < planeSize; i++) {
+      imgTensorData[i] = pImg[i * 4];
+      imgTensorData[planeSize + i] = pImg[i * 4 + 1];
+      imgTensorData[planeSize * 2 + i] = pImg[i * 4 + 2];
+      maskTensorData[i] = eraseMask[i] === 1 ? 0 : 255;
     }
+
+    const feeds = {
+      [session.inputNames[0]]: new ort.Tensor("uint8", imgTensorData, [1, 3, SIZE, SIZE]),
+      [session.inputNames[1]]: new ort.Tensor("uint8", maskTensorData, [1, 1, SIZE, SIZE])
+    };
 
     const results = await session.run(feeds);
     const outData = results[session.outputNames[0]].data;
 
-    let maxVal = 0;
-    for (let i = 0; i < 1000; i += 10) if (outData[i] > maxVal) maxVal = outData[i];
-    const scale = maxVal <= 1.5 ? 255.0 : 1.0;
-
     const outImgData = tImgCtx.createImageData(SIZE, SIZE);
     for (let i = 0; i < planeSize; i++) {
-      outImgData.data[i * 4] = Math.min(255, Math.max(0, outData[i] * scale));
-      outImgData.data[i * 4 + 1] = Math.min(255, Math.max(0, outData[planeSize + i] * scale));
-      outImgData.data[i * 4 + 2] = Math.min(255, Math.max(0, outData[planeSize * 2 + i] * scale));
-      outImgData.data[i * 4 + 3] = binMask[i] === 1 ? 255 : 0;
+      outImgData.data[i * 4] = outData[i];
+      outImgData.data[i * 4 + 1] = outData[planeSize + i];
+      outImgData.data[i * 4 + 2] = outData[planeSize * 2 + i];
+      outImgData.data[i * 4 + 3] = eraseMask[i] === 1 ? 255 : 0;
     }
     tImgCtx.putImageData(outImgData, 0, 0);
 
@@ -524,10 +512,10 @@ cleanBtn.addEventListener("click", async () => {
     maskCtx.clearRect(0, 0, w, h);
     undoStack.push(imgCtx.getImageData(0, 0, w, h));
     updateDownloadLink();
-    showToast("✨ Reconstruido con IA LaMa");
+    showToast("✨ Texto eliminado con IA");
   } catch (err) {
-    console.error("Error LaMa:", err);
-    showToast("❌ Error al ejecutar LaMa: " + err.message);
+    console.error("Error IA:", err);
+    showToast("❌ Error IA: " + err.message);
   } finally {
     cleanBtn.disabled = false;
     cleanBtn.textContent = origBtnText;
