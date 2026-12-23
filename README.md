@@ -3,10 +3,10 @@
 <img src="./header.svg" alt="KATHAROS Studio" width="800">
 
 <p>
-  <img src="https://shields.ioMotor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
-  <img src="https://shields.ioL%C3%B3gica-JavaScript-F59E0B?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://shields.ioAtm%C3%B3sferas-Studio_Cyan_%7C_Neon-EC4899?style=flat-square&logo=css3&logoColor=white" alt="Atmósferas">
-  <img src="https://shields.ioPrivacidad-0_Bytes_Subidos-10B981?style=flat-square" alt="Privacidad">
+  <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
+  <img src="https://img.shields.io/badge/L%C3%B3gica-JavaScript-F59E0B?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Atm%C3%B3sferas-Studio_Cyan_%7C_Neon-EC4899?style=flat-square&logo=css3&logoColor=white" alt="Atmósferas">
+  <img src="https://img.shields.io/badge/Privacidad-0_Bytes_Subidos-10B981?style=flat-square" alt="Privacidad">
 </p>
 
 </div>
@@ -55,7 +55,7 @@
 ### Ejecución local
 
 ```bash
-git clone https://github.com
+git clone https://https://github.com
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
