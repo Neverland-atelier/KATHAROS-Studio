@@ -53,8 +53,7 @@
 ### Ejecución local
 
 ```bash
-git clone https://https://github.com
-
+git clone https://github.com/Neverland-atelier/KATHAROS-Studio
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
