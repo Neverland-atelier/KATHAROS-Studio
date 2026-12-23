@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./header.svg" alt="KATHAROS Studio" width="800">
+<img src="./header.png" alt="KATHAROS Studio" width="800">
 
 <p>
   <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
@@ -55,7 +55,7 @@
 ### Ejecución local
 
 ```bash
-git clone https://https://github.com
+git clone https://github.com
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
