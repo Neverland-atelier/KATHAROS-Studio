@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./header.png?v=2" alt="KATHAROS Studio" width="800">
+<img src="./header.png?v=3" alt="KATHAROS Studio" width="800">
 
 <p>
   <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
