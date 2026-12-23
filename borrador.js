@@ -373,7 +373,7 @@ cleanBtn.addEventListener("click", () => {
   for (let i = 0; i < size; i++) {
     if (cropMaskData[i * 4 + 3] > 5) rawMask[i] = 1;
   }
-  for (let d = 0; d < 5; d++) {
+  for (let d = 0; d < 7; d++) {
     const dil = new Uint8Array(rawMask);
     for (let y = 0; y < rh; y++) {
       for (let x = 0; x < rw; x++) {
@@ -435,7 +435,7 @@ cleanBtn.addEventListener("click", () => {
   }
   const grainAmp = grainSamples > 0 ? Math.min(8, (grainSum / grainSamples) * 0.7) : 2;
 
-  const radius = 4; // Radio de muestreo Telea
+  const radius = 9; // Radio de muestreo Telea
 
   // Propagación Fast Marching desde el borde hacia el centro
   while (band.length > 0) {
