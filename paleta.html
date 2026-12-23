@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extractor de Paleta — KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="creative-studio">
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="conversor.html">Conversor</a>
+        <a href="compresor.html">Compresor</a>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      <span>Análisis Cromático • Extracción Local</span>
+    </div>
+    <h1>Extrae paletas de color <br><span class="hero-highlight">listas para tus diseños</span></h1>
+    <p>
+      Analiza cualquier fotografía o referencia visual para obtener sus 6 tonos dominantes en HEX, RGB y HSL al instante.
+    </p>
+  </header>
+
+  <main class="app-wrapper">
+    <div class="app-card">
+
+      <div class="controls">
+        <div class="control-group">
+          <div class="label-row">
+            <label for="color-count">Cantidad de colores</label>
+            <span class="quality-badge"><strong id="color-count-val">6</strong> tonos</span>
+          </div>
+          <input type="range" id="color-count" min="3" max="10" value="6">
+        </div>
+
+        <div class="control-group">
+          <label for="copy-format">Formato al hacer clic</label>
+          <select id="copy-format">
+            <option value="hex" selected>HEX (#FF2A00)</option>
+            <option value="rgb">RGB (rgb(255, 42, 0))</option>
+            <option value="hsl">HSL (hsl(10, 100%, 50%))</option>
+          </select>
+        </div>
+
+        <div class="control-group" style="justify-content: flex-end;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="copy-css-btn">Copiar CSS :root</button>
+            <button type="button" class="btn btn-secondary" id="new-palette-img-btn">Nueva imagen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zona de carga -->
+      <div class="drop-zone" id="palette-drop">
+        <div class="drop-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p><strong>Arrastra una imagen aquí</strong>, haz clic o pega con <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+        <span class="hint">Haz clic sobre cualquier color extraído para copiar su código</span>
+        <input type="file" id="palette-input" accept="image/*" hidden>
+      </div>
+
+      <!-- Vista previa + Tarjetas de colores -->
+      <div id="palette-workspace" style="display: none; margin-top: 18px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start;">
+          
+          <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.25); position: relative;">
+            <img id="palette-preview-img" style="width: 100%; max-height: 360px; object-fit: contain; display: block; margin: 0 auto;">
+            <div id="palette-strip" style="display: flex; height: 14px; width: 100%;"></div>
+          </div>
+
+          <div id="swatches-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px;"></div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer pro-footer">
+    <div class="footer-inner">
+      <span><strong>KATHAROS Studio</strong> <span class="ver-tag">v1.2</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="paleta.js"></script>
+</body>
+</html>
