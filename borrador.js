@@ -326,7 +326,81 @@ window.addEventListener("mouseup", () => {
   }
 });
 
-cleanBtn.addEventListener("click", () => {
+// ==========================================
+// MOTOR NEURONAL LaMa (ONNX Runtime Web)
+// ==========================================
+const LAMA_MODEL_URL = "https://huggingface.co";
+let lamaSession = null;
+
+async function getLamaSession() {
+  if (lamaSession) return lamaSession;
+
+  const statusBar = document.getElementById("ai-status-bar");
+  const statusText = document.getElementById("ai-status-text");
+  const progressEl = document.getElementById("ai-progress");
+
+  if (statusBar) statusBar.style.display = "flex";
+  if (statusText) statusText.textContent = "🧠 Descargando modelo IA LaMa (107 MB, solo la primera vez)...";
+
+  let modelBuffer;
+  const cacheName = "katharos-ai-models-v1";
+
+  try {
+    const cache = await caches.open(cacheName);
+    const cachedResp = await cache.match(LAMA_MODEL_URL);
+
+    if (cachedResp) {
+      if (statusText) statusText.textContent = "⚡ Cargando LaMa desde caché local...";
+      if (progressEl) progressEl.value = 100;
+      modelBuffer = await cachedResp.arrayBuffer();
+    } else {
+      const response = await fetch(LAMA_MODEL_URL);
+      if (!response.ok) throw new Error("No se pudo descargar el modelo LaMa");
+
+      const contentLength = +response.headers.get("Content-Length") || 112000000;
+      const reader = response.body.getReader();
+      let received = 0;
+      const chunks = [];
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (progressEl) progressEl.value = Math.min(99, Math.round((received / contentLength) * 100));
+      }
+
+      const fullArray = new Uint8Array(received);
+      let pos = 0;
+      for (const chunk of chunks) {
+        fullArray.set(chunk, pos);
+        pos += chunk.length;
+      }
+      modelBuffer = fullArray.buffer;
+
+      await cache.put(LAMA_MODEL_URL, new Response(modelBuffer, {
+        headers: { "Content-Type": "application/octet-stream" }
+      }));
+    }
+
+    if (statusText) statusText.textContent = "⚙️ Inicializando red neuronal en tu navegador...";
+    ort.env.wasm.wasmPaths = "https://jsdelivr.net";
+
+    try {
+      lamaSession = await ort.InferenceSession.create(modelBuffer, { executionProviders: ["webgpu"] });
+    } catch {
+      lamaSession = await ort.InferenceSession.create(modelBuffer, { executionProviders: ["wasm"] });
+    }
+
+    if (statusBar) statusBar.style.display = "none";
+    return lamaSession;
+  } catch (err) {
+    if (statusBar) statusBar.style.display = "none";
+    throw err;
+  }
+}
+
+cleanBtn.addEventListener("click", async () => {
   const w = imgCanvas.width;
   const h = imgCanvas.height;
   const maskData = maskCtx.getImageData(0, 0, w, h).data;
@@ -345,142 +419,103 @@ cleanBtn.addEventListener("click", () => {
   }
 
   if (!hasMask) {
-    showToast("Pinta primero encima del texto");
+    showToast("Pinta primero encima del texto o marca");
     return;
   }
 
-  const pad = 28;
-  const rx = Math.max(0, minX - pad);
-  const ry = Math.max(0, minY - pad);
-  const rw = Math.min(w - rx, (maxX - minX) + pad * 2);
-  const rh = Math.min(h - ry, (maxY - minY) + pad * 2);
+  cleanBtn.disabled = true;
+  const origBtnText = cleanBtn.textContent;
+  cleanBtn.textContent = "Procesando IA...";
 
-  const cropImg = imgCtx.getImageData(rx, ry, rw, rh);
-  const cropMaskData = maskCtx.getImageData(rx, ry, rw, rh).data;
-  const data = cropImg.data;
-  let mask = new Uint8Array(rw * rh);
+  try {
+    const session = await getLamaSession();
 
-  for (let i = 0; i < rw * rh; i++) {
-    if (cropMaskData[i * 4 + 3] > 5) mask[i] = 1;
-  }
+    // Calcular caja cuadrada centrada en el trazo (mínimo 512px o el tamaño del trazo + margen)
+    const cx = Math.floor((minX + maxX) / 2);
+    const cy = Math.floor((minY + maxY) / 2);
+    const span = Math.max(512, (maxX - minX) + 96, (maxY - minY) + 96);
+    const boxSize = Math.min(Math.max(w, h), span);
 
-  // Dilatar 6px para comer todo el halo rojizo/JPG alrededor de las letras
-  for (let d = 0; d < 6; d++) {
-    const dilated = new Uint8Array(mask);
-    for (let y = 0; y < rh; y++) {
-      for (let x = 0; x < rw; x++) {
-        const idx = y * rw + x;
-        if (mask[idx] === 1) {
-          if (x > 0) dilated[idx - 1] = 1;
-          if (x < rw - 1) dilated[idx + 1] = 1;
-          if (y > 0) dilated[idx - rw] = 1;
-          if (y < rh - 1) dilated[idx + rw] = 1;
-        }
-      }
+    let sx = Math.max(0, Math.min(w - boxSize, cx - Math.floor(boxSize / 2)));
+    let sy = Math.max(0, Math.min(h - boxSize, cy - Math.floor(boxSize / 2)));
+    const sw = Math.min(w, boxSize);
+    const sh = Math.min(h, boxSize);
+
+    // Canvas temporal 512x512 para LaMa
+    const SIZE = 512;
+    const tmpImg = document.createElement("canvas");
+    tmpImg.width = SIZE; tmpImg.height = SIZE;
+    const tImgCtx = tmpImg.getContext("2d");
+    tImgCtx.drawImage(imgCanvas, sx, sy, sw, sh, 0, 0, SIZE, SIZE);
+
+    const tmpMask = document.createElement("canvas");
+    tmpMask.width = SIZE; tmpMask.height = SIZE;
+    const tMaskCtx = tmpMask.getContext("2d");
+    tMaskCtx.drawImage(maskCanvas, sx, sy, sw, sh, 0, 0, SIZE, SIZE);
+
+    const pImg = tImgCtx.getImageData(0, 0, SIZE, SIZE).data;
+    const pMask = tMaskCtx.getImageData(0, 0, SIZE, SIZE).data;
+
+    // Dilatar ligeramente la máscara en 512x512 para cubrir halos del texto
+    let binMask = new Uint8Array(SIZE * SIZE);
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      if (pMask[i * 4 + 3] > 10) binMask[i] = 1;
     }
-    mask = dilated;
-  }
-
-  const originalMask = new Uint8Array(mask);
-
-  // Relleno por búsqueda del parche más parecido (evita mezclar negro con blanco)
-  const sampleOffsets = [];
-  for (let r = 2; r <= 14; r += 2) {
-    for (let a = 0; a < 16; a++) {
-      const ang = (a * Math.PI * 2) / 16;
-      sampleOffsets.push([Math.round(Math.cos(ang) * r), Math.round(Math.sin(ang) * r)]);
-    }
-  }
-
-  let remaining = true;
-  let pass = 0;
-  const maxPasses = Math.max(rw, rh) * 2;
-
-  while (remaining && pass < maxPasses) {
-    remaining = false;
-    pass++;
-    const nextMask = new Uint8Array(mask);
-
-    for (let y = 0; y < rh; y++) {
-      for (let x = 0; x < rw; x++) {
-        const idx = y * rw + x;
-        if (mask[idx] === 1) {
-          // 1. Buscar vecinos inmediatos (3x3) ya limpios
-          const validNeighbors = [];
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              if (dx === 0 && dy === 0) continue;
-              const nx = x + dx, ny = y + dy;
-              if (nx >= 0 && nx < rw && ny >= 0 && ny < rh) {
-                const nIdx = ny * rw + nx;
-                if (mask[nIdx] === 0) {
-                  const p = nIdx * 4;
-                  validNeighbors.push([data[p], data[p + 1], data[p + 2]]);
-                }
-              }
-            }
-          }
-
-          if (validNeighbors.length > 0) {
-            // Elegir el grupo de color dominante entre los vecinos (evita promediar negro + blanco = gris)
-            let bestR = 0, bestG = 0, bestB = 0, bestCount = -1;
-            for (let i = 0; i < validNeighbors.length; i++) {
-              const [r1, g1, b1] = validNeighbors[i];
-              let count = 0, sr = 0, sg = 0, sb = 0;
-              for (let j = 0; j < validNeighbors.length; j++) {
-                const [r2, g2, b2] = validNeighbors[j];
-                const dist = Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
-                if (dist < 65) {
-                  count++;
-                  sr += r2; sg += g2; sb += b2;
-                }
-              }
-              if (count > bestCount) {
-                bestCount = count;
-                bestR = sr / count;
-                bestG = sg / count;
-                bestB = sb / count;
-              }
-            }
-
-            // Buscar un píxel sano cercano con ese mismo tono para copiar su textura real
-            let texR = bestR, texG = bestG, texB = bestB, minDiff = 9999;
-            for (let [ox, oy] of sampleOffsets) {
-              const sx = x + ox, sy = y + oy;
-              if (sx >= 0 && sx < rw && sy >= 0 && sy < rh) {
-                const sIdx = sy * rw + sx;
-                if (originalMask[sIdx] === 0) {
-                  const sp = sIdx * 4;
-                  const diff = Math.abs(data[sp] - bestR) + Math.abs(data[sp + 1] - bestG) + Math.abs(data[sp + 2] - bestB);
-                  if (diff < minDiff && diff < 45) {
-                    minDiff = diff;
-                    texR = data[sp];
-                    texG = data[sp + 1];
-                    texB = data[sp + 2];
-                  }
-                }
-              }
-            }
-
-            const p = idx * 4;
-            data[p] = bestR * 0.45 + texR * 0.55;
-            data[p + 1] = bestG * 0.45 + texG * 0.55;
-            data[p + 2] = bestB * 0.45 + texB * 0.55;
-            nextMask[idx] = 0;
-          } else {
-            remaining = true;
+    for (let d = 0; d < 3; d++) {
+      const dil = new Uint8Array(binMask);
+      for (let y = 1; y < SIZE - 1; y++) {
+        for (let x = 1; x < SIZE - 1; x++) {
+          const idx = y * SIZE + x;
+          if (binMask[idx] === 1) {
+            dil[idx - 1] = 1; dil[idx + 1] = 1;
+            dil[idx - SIZE] = 1; dil[idx + SIZE] = 1;
           }
         }
       }
+      binMask = dil;
     }
-    mask.set(nextMask);
-  }
 
-  imgCtx.putImageData(cropImg, rx, ry);
-  maskCtx.clearRect(0, 0, w, h);
-  undoStack.push(imgCtx.getImageData(0, 0, w, h));
-  updateDownloadLink();
-  showToast("Texto eliminado limpio");
+    // Construir tensor [1, 4, 512, 512]: canales 0-2 RGB enmascarado, canal 3 máscara
+    const inputTensorData = new Float32Array(1 * 4 * SIZE * SIZE);
+    const planeSize = SIZE * SIZE;
+
+    for (let i = 0; i < planeSize; i++) {
+      const m = binMask[i];
+      const keep = m === 1 ? 0.0 : 1.0;
+      inputTensorData[i] = (pImg[i * 4] / 255.0) * keep;
+      inputTensorData[planeSize + i] = (pImg[i * 4 + 1] / 255.0) * keep;
+      inputTensorData[planeSize * 2 + i] = (pImg[i * 4 + 2] / 255.0) * keep;
+      inputTensorData[planeSize * 3 + i] = m;
+    }
+
+    const inputTensor = new ort.Tensor("float32", inputTensorData, [1, 4, SIZE, SIZE]);
+    const results = await session.run({ [session.inputNames[0]]: inputTensor });
+    const outData = results[session.outputNames[0]].data;
+
+    // Reconstruir imagen 512x512 resultante
+    const outImgData = tImgCtx.createImageData(SIZE, SIZE);
+    for (let i = 0; i < planeSize; i++) {
+      outImgData.data[i * 4] = Math.min(255, Math.max(0, outData[i] * 255));
+      outImgData.data[i * 4 + 1] = Math.min(255, Math.max(0, outData[planeSize + i] * 255));
+      outImgData.data[i * 4 + 2] = Math.min(255, Math.max(0, outData[planeSize * 2 + i] * 255));
+      outImgData.data[i * 4 + 3] = binMask[i] === 1 ? 255 : 0; // Solo pegar la zona reconstruida
+    }
+    tImgCtx.putImageData(outImgData, 0, 0);
+
+    // Pegar únicamente los píxeles reconstruidos por LaMa sobre el canvas original (conserva nitidez 100%)
+    imgCtx.drawImage(tmpImg, 0, 0, SIZE, SIZE, sx, sy, sw, sh);
+
+    maskCtx.clearRect(0, 0, w, h);
+    undoStack.push(imgCtx.getImageData(0, 0, w, h));
+    updateDownloadLink();
+    showToast("✨ Reconstruido con IA LaMa");
+  } catch (err) {
+    console.error("Error LaMa:", err);
+    showToast("❌ Error al ejecutar LaMa: " + err.message);
+  } finally {
+    cleanBtn.disabled = false;
+    cleanBtn.textContent = origBtnText;
+  }
 });
 
 function updateDownloadLink() {
