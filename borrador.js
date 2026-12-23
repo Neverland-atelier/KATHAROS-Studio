@@ -329,7 +329,7 @@ window.addEventListener("mouseup", () => {
 // ==========================================
 // MOTOR NEURONAL MI-GAN v2 (28 MB - ONNX Web)
 // ==========================================
-const MIGAN_MODEL_URL = "https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx";
+const MIGAN_MODEL_URL = "./models/migan_pipeline_v2.onnx";
 let miganSession = null;
 
 async function getMiganSession() {
