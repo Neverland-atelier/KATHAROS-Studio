@@ -256,31 +256,32 @@ function drawStroke(clientX, clientY) {
   const { x, y } = getCanvasCoords(clientX, clientY);
   const size = parseInt(brushSizeInput.value);
 
-  if (engineMode.value === 'paint') {
-    imgCtx.lineWidth = size;
-    imgCtx.lineCap = 'round';
-    imgCtx.lineJoin = 'round';
-    imgCtx.strokeStyle = pickedColor.hex;
-    imgCtx.lineTo(x, y);
-    imgCtx.stroke();
+  if (engineMode.value === "paint") {
+    const radius = size / 2;
+    const grad = imgCtx.createRadialGradient(x, y, radius * 0.25, x, y, radius);
+    grad.addColorStop(0, `rgba(${pickedColor.r}, ${pickedColor.g}, ${pickedColor.b}, 0.85)`);
+    grad.addColorStop(1, `rgba(${pickedColor.r}, ${pickedColor.g}, ${pickedColor.b}, 0)`);
+
+    imgCtx.fillStyle = grad;
     imgCtx.beginPath();
-    imgCtx.moveTo(x, y);
+    imgCtx.arc(x, y, radius, 0, Math.PI * 2);
+    imgCtx.fill();
     return;
   }
 
   maskCtx.lineWidth = size;
-  maskCtx.lineCap = 'round';
-  maskCtx.lineJoin = 'round';
-  maskCtx.strokeStyle = document.body.classList.contains('theme-studio') ? '#38bdf8' : '#ff2a00';
+  maskCtx.lineCap = "round";
+  maskCtx.lineJoin = "round";
+  maskCtx.strokeStyle = document.body.classList.contains("theme-studio") ? "#38bdf8" : "#ff2a00";
   maskCtx.lineTo(x, y);
   maskCtx.stroke();
   maskCtx.beginPath();
   maskCtx.moveTo(x, y);
 }
 
-resetMaskBtn.addEventListener('click', () => {
+resetMaskBtn.addEventListener("click", () => {
   maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-  showToast('Trazo eliminado');
+  showToast("Trazo eliminado");
 });
 
 function undoLastChange() {
@@ -289,43 +290,43 @@ function undoLastChange() {
     const prev = undoStack[undoStack.length - 1];
     imgCtx.putImageData(prev, 0, 0);
     updateDownloadLink();
-    showToast('Cambio deshecho');
+    showToast("Cambio deshecho");
   } else {
-    showToast('No hay más pasos para deshacer');
+    showToast("No hay más pasos para deshacer");
   }
 }
 
-undoBtn.addEventListener('click', undoLastChange);
+undoBtn.addEventListener("click", undoLastChange);
 
-window.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-    if (workspaceArea.style.display !== 'none') {
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    if (workspaceArea.style.display !== "none") {
       e.preventDefault();
       undoLastChange();
     }
   }
 });
 
-newImgBtn.addEventListener('click', () => {
-  workspaceArea.style.display = 'none';
-  eraserDrop.style.display = 'block';
-  eraserInput.value = '';
+newImgBtn.addEventListener("click", () => {
+  workspaceArea.style.display = "none";
+  eraserDrop.style.display = "block";
+  eraserInput.value = "";
 });
 
-holdCompareBtn.addEventListener('mousedown', () => {
+holdCompareBtn.addEventListener("mousedown", () => {
   if (!originalImageData) return;
   beforeCompareData = imgCtx.getImageData(0, 0, imgCanvas.width, imgCanvas.height);
   imgCtx.putImageData(originalImageData, 0, 0);
 });
 
-window.addEventListener('mouseup', () => {
+window.addEventListener("mouseup", () => {
   if (beforeCompareData) {
     imgCtx.putImageData(beforeCompareData, 0, 0);
     beforeCompareData = null;
   }
 });
 
-cleanBtn.addEventListener('click', () => {
+cleanBtn.addEventListener("click", () => {
   const w = imgCanvas.width;
   const h = imgCanvas.height;
   const maskData = maskCtx.getImageData(0, 0, w, h).data;
@@ -344,11 +345,11 @@ cleanBtn.addEventListener('click', () => {
   }
 
   if (!hasMask) {
-    showToast('Pinta primero o usa el gotero para retocar sobre sujetos');
+    showToast("Pinta primero encima del texto");
     return;
   }
 
-  const pad = 16;
+  const pad = 28;
   const rx = Math.max(0, minX - pad);
   const ry = Math.max(0, minY - pad);
   const rw = Math.min(w - rx, (maxX - minX) + pad * 2);
@@ -363,57 +364,108 @@ cleanBtn.addEventListener('click', () => {
     if (cropMaskData[i * 4 + 3] > 5) mask[i] = 1;
   }
 
-  for (let d = 0; d < 3; d++) {
+  // Dilatar 6px para comer todo el halo rojizo/JPG alrededor de las letras
+  for (let d = 0; d < 6; d++) {
     const dilated = new Uint8Array(mask);
-    for (let y = 1; y < rh - 1; y++) {
-      for (let x = 1; x < rw - 1; x++) {
+    for (let y = 0; y < rh; y++) {
+      for (let x = 0; x < rw; x++) {
         const idx = y * rw + x;
         if (mask[idx] === 1) {
-          dilated[idx - 1] = 1;
-          dilated[idx + 1] = 1;
-          dilated[idx - rw] = 1;
-          dilated[idx + rw] = 1;
+          if (x > 0) dilated[idx - 1] = 1;
+          if (x < rw - 1) dilated[idx + 1] = 1;
+          if (y > 0) dilated[idx - rw] = 1;
+          if (y < rh - 1) dilated[idx + rw] = 1;
         }
       }
     }
     mask = dilated;
   }
 
-  const neighbors = [
-    [-1, 0, 1.0], [1, 0, 1.0], [0, -1, 1.0], [0, 1, 1.0],
-    [-1, -1, 0.7], [1, -1, 0.7], [-1, 1, 0.7], [1, 1, 0.7]
-  ];
+  const originalMask = new Uint8Array(mask);
+
+  // Relleno por búsqueda del parche más parecido (evita mezclar negro con blanco)
+  const sampleOffsets = [];
+  for (let r = 2; r <= 14; r += 2) {
+    for (let a = 0; a < 16; a++) {
+      const ang = (a * Math.PI * 2) / 16;
+      sampleOffsets.push([Math.round(Math.cos(ang) * r), Math.round(Math.sin(ang) * r)]);
+    }
+  }
 
   let remaining = true;
   let pass = 0;
-  const maxPasses = Math.max(rw, rh);
+  const maxPasses = Math.max(rw, rh) * 2;
 
   while (remaining && pass < maxPasses) {
     remaining = false;
     pass++;
     const nextMask = new Uint8Array(mask);
 
-    for (let y = 1; y < rh - 1; y++) {
-      for (let x = 1; x < rw - 1; x++) {
+    for (let y = 0; y < rh; y++) {
+      for (let x = 0; x < rw; x++) {
         const idx = y * rw + x;
         if (mask[idx] === 1) {
-          let r = 0, g = 0, b = 0, ws = 0;
-          for (let [dx, dy, weight] of neighbors) {
-            const nIdx = (y + dy) * rw + (x + dx);
-            if (mask[nIdx] === 0) {
-              const p = nIdx * 4;
-              r += data[p] * weight;
-              g += data[p + 1] * weight;
-              b += data[p + 2] * weight;
-              ws += weight;
+          // 1. Buscar vecinos inmediatos (3x3) ya limpios
+          const validNeighbors = [];
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < rw && ny >= 0 && ny < rh) {
+                const nIdx = ny * rw + nx;
+                if (mask[nIdx] === 0) {
+                  const p = nIdx * 4;
+                  validNeighbors.push([data[p], data[p + 1], data[p + 2]]);
+                }
+              }
             }
           }
 
-          if (ws > 0) {
+          if (validNeighbors.length > 0) {
+            // Elegir el grupo de color dominante entre los vecinos (evita promediar negro + blanco = gris)
+            let bestR = 0, bestG = 0, bestB = 0, bestCount = -1;
+            for (let i = 0; i < validNeighbors.length; i++) {
+              const [r1, g1, b1] = validNeighbors[i];
+              let count = 0, sr = 0, sg = 0, sb = 0;
+              for (let j = 0; j < validNeighbors.length; j++) {
+                const [r2, g2, b2] = validNeighbors[j];
+                const dist = Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
+                if (dist < 65) {
+                  count++;
+                  sr += r2; sg += g2; sb += b2;
+                }
+              }
+              if (count > bestCount) {
+                bestCount = count;
+                bestR = sr / count;
+                bestG = sg / count;
+                bestB = sb / count;
+              }
+            }
+
+            // Buscar un píxel sano cercano con ese mismo tono para copiar su textura real
+            let texR = bestR, texG = bestG, texB = bestB, minDiff = 9999;
+            for (let [ox, oy] of sampleOffsets) {
+              const sx = x + ox, sy = y + oy;
+              if (sx >= 0 && sx < rw && sy >= 0 && sy < rh) {
+                const sIdx = sy * rw + sx;
+                if (originalMask[sIdx] === 0) {
+                  const sp = sIdx * 4;
+                  const diff = Math.abs(data[sp] - bestR) + Math.abs(data[sp + 1] - bestG) + Math.abs(data[sp + 2] - bestB);
+                  if (diff < minDiff && diff < 45) {
+                    minDiff = diff;
+                    texR = data[sp];
+                    texG = data[sp + 1];
+                    texB = data[sp + 2];
+                  }
+                }
+              }
+            }
+
             const p = idx * 4;
-            data[p] = r / ws;
-            data[p + 1] = g / ws;
-            data[p + 2] = b / ws;
+            data[p] = bestR * 0.45 + texR * 0.55;
+            data[p + 1] = bestG * 0.45 + texG * 0.55;
+            data[p + 2] = bestB * 0.45 + texB * 0.55;
             nextMask[idx] = 0;
           } else {
             remaining = true;
@@ -428,7 +480,7 @@ cleanBtn.addEventListener('click', () => {
   maskCtx.clearRect(0, 0, w, h);
   undoStack.push(imgCtx.getImageData(0, 0, w, h));
   updateDownloadLink();
-  showToast('Selección limpiada');
+  showToast("Texto eliminado limpio");
 });
 
 function updateDownloadLink() {
