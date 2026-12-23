@@ -3,10 +3,10 @@
 <img src="./header.svg" alt="KATHAROS Studio" width="800">
 
 <p>
-  <img src="https://shields.io" alt="HTML5 Canvas">
-  <img src="https://shields.io" alt="JavaScript">
-  <img src="https://shields.io" alt="Atmósferas">
-  <img src="https://shields.io" alt="Privacidad">
+  <img src="https://shields.ioMotor-HTML5_Canvas-06B6D4?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas">
+  <img src="https://shields.ioL%C3%B3gica-JavaScript-F59E0B?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://shields.ioAtm%C3%B3sferas-Studio_Cyan_%7C_Neon-EC4899?style=flat-square&logo=css3&logoColor=white" alt="Atmósferas">
+  <img src="https://shields.ioPrivacidad-0_Bytes_Subidos-10B981?style=flat-square" alt="Privacidad">
 </p>
 
 </div>
