@@ -12,31 +12,31 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       width: 100%;
     }
     .photo-node {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      padding: 10px 14px;
+      gap: 5px;
+      padding: 9px 14px;
       border-radius: 12px;
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
     }
     .heavy-node {
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.38);
     }
     .light-node {
       border-color: rgba(16, 185, 129, 0.45);
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.8));
     }
     .mini-pic {
-      width: 42px;
-      height: 34px;
-      border-radius: 8px;
+      width: 38px;
+      height: 30px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -52,28 +52,38 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
     .weight-pill {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
     }
     .heavy-pill {
-      background: rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.22);
       color: #fca5a5;
     }
     .light-pill {
       background: rgba(16, 185, 129, 0.22);
       color: #6ee7b7;
     }
+    .size-subtext {
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .heavy-size {
+      color: #f87171;
+    }
+    .light-size {
+      color: #34d399;
+    }
     .flow-track {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 54px;
-      height: 28px;
+      width: 62px;
+      height: 32px;
     }
     .flow-track::before {
       content: "";
@@ -81,22 +91,26 @@
       left: 0;
       right: 0;
       height: 2px;
-      background: linear-gradient(90deg, rgba(248,113,113,0.4), rgba(56,189,248,0.6), rgba(52,211,153,0.5));
+      background: linear-gradient(90deg, rgba(248,113,113,0.45), rgba(56,189,248,0.7), rgba(52,211,153,0.55));
       border-radius: 2px;
     }
-    .flow-core {
+    .katharos-core {
       position: relative;
       z-index: 2;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #38bdf8;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #f59e0b);
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.4);
+      animation: coreGlow 2.8s infinite ease-in-out;
+    }
+    body:not(.theme-studio) .katharos-core {
+      background: linear-gradient(135deg, #e11900, #7e00bf);
+      box-shadow: 0 0 14px rgba(225, 25, 0, 0.4);
     }
     .flow-dot {
       position: absolute;
@@ -106,14 +120,18 @@
       border-radius: 50%;
       background: #f87171;
       left: 0;
-      animation: travelCompress 2.6s infinite ease-in-out;
+      animation: travelCompress 2.8s infinite ease-in-out;
+    }
+    @keyframes coreGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
     }
     @keyframes travelCompress {
-      0% { left: 2px; background: #f87171; transform: scale(1.2); opacity: 0; }
+      0% { left: 2px; background: #f87171; transform: scale(1.25); opacity: 0; }
       20% { opacity: 1; }
-      50% { left: 23px; background: #38bdf8; transform: scale(0.85); }
+      50% { left: 27px; background: #ffffff; transform: scale(0.9); }
       80% { opacity: 1; }
-      100% { left: 44px; background: #34d399; transform: scale(0.75); opacity: 0; }
+      100% { left: 52px; background: #34d399; transform: scale(0.75); opacity: 0; }
     }
   </style>
 </head>
@@ -210,7 +228,7 @@
     <a href="compresor.html" class="showcase-card card-secondary">
       <div class="visual-stage compact-stage">
         <div class="compress-flow-stage">
-          <!-- Foto pesada (rojo) -->
+          <!-- Imagen Pesada (Rojo) -->
           <div class="photo-node heavy-node">
             <div class="mini-pic heavy-pic">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -220,20 +238,24 @@
               </svg>
             </div>
             <span class="weight-pill heavy-pill">Pesado</span>
+            <span class="size-subtext heavy-size">14.8 MB</span>
           </div>
 
-          <!-- Flujo / Procesador central -->
+          <!-- Puente animado pasando por el logo de KATHAROS -->
           <div class="flow-track">
             <div class="flow-dot"></div>
-            <div class="flow-core">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
+            <div class="katharos-core" title="Motor KATHAROS">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
               </svg>
             </div>
           </div>
 
-          <!-- Foto liviana (verde) -->
+          <!-- Imagen Liviana (Verde) -->
           <div class="photo-node light-node">
             <div class="mini-pic light-pic">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -243,6 +265,7 @@
               </svg>
             </div>
             <span class="weight-pill light-pill">Liviano</span>
+            <span class="size-subtext light-size">320 KB</span>
           </div>
         </div>
         <div class="stage-bar">
