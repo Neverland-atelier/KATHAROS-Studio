@@ -352,7 +352,8 @@ cleanBtn.addEventListener("click", () => {
     return;
   }
 
-  const pad = 24;
+  const brushRealSize = Math.max(12, Math.round(parseInt(brushSizeInput.value) * (imgCanvas.width / imgCanvas.getBoundingClientRect().width)));
+  const pad = Math.max(30, brushRealSize);
   const rx = Math.max(0, minX - pad);
   const ry = Math.max(0, minY - pad);
   const rw = Math.min(w - rx, (maxX - minX) + pad * 2);
@@ -373,7 +374,8 @@ cleanBtn.addEventListener("click", () => {
   for (let i = 0; i < size; i++) {
     if (cropMaskData[i * 4 + 3] > 0) rawMask[i] = 1;
   }
-  for (let d = 0; d < 10; d++) {
+  const dilSteps = Math.min(18, Math.max(6, Math.round(brushRealSize * 0.22)));
+  for (let d = 0; d < dilSteps; d++) {
     const dil = new Uint8Array(rawMask);
     for (let y = 0; y < rh; y++) {
       for (let x = 0; x < rw; x++) {
@@ -435,7 +437,7 @@ cleanBtn.addEventListener("click", () => {
   }
   const grainAmp = grainSamples > 0 ? Math.min(8, (grainSum / grainSamples) * 0.7) : 2;
 
-  const radius = 9; // Radio de muestreo Telea
+  const radius = Math.min(22, Math.max(8, Math.round(brushRealSize * 0.35))); // Radio de muestreo Telea
 
   // Propagación Fast Marching desde el borde hacia el centro
   while (band.length > 0) {
