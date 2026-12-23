@@ -1,22 +1,17 @@
 <div align="center">
 
-<h1>✦ KATHAROS Studio</h1>
+<img src="./header.svg" alt="KATHAROS Studio" width="800">
 
 <p>
-  <strong>Domina tus imágenes con precisión de estudio.</strong><br>
-  Conversión por lotes, optimización WebP e <em>inpainting</em> local directo en tu navegador.
-</p>
-
-<p>
-  <img src="https://shields.io" alt="HTML5">
+  <img src="https://shields.io" alt="HTML5 Canvas">
   <img src="https://shields.io" alt="JavaScript">
-  <img src="https://shields.io" alt="Temas">
-  <img src="https://shields.io" alt="100% Local">
+  <img src="https://shields.io" alt="Atmósferas">
+  <img src="https://shields.io" alt="Privacidad">
 </p>
 
 </div>
 
----
+<br>
 
 ### Flujo de trabajo en 3 pasos
 
@@ -24,7 +19,7 @@
   <tr>
     <td width="33%" valign="top">
       <h4>01 · Carga o pega</h4>
-      Arrastra carpetas completas o pega capturas directo desde tu portapapeles con <kbd>Ctrl</kbd> + <kbd>V</kbd>.
+      Arrastra carpetas completas o pega capturas directo desde el portapapeles con <kbd>Ctrl</kbd> + <kbd>V</kbd>.
     </td>
     <td width="33%" valign="top">
       <h4>02 · Optimiza o limpia</h4>
