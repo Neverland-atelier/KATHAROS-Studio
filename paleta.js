@@ -257,6 +257,14 @@ function processPalette(img) {
   renderPalette();
 }
 
+swatchesGrid.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-copy-code]");
+  if (!card) return;
+  const code = card.getAttribute("data-copy-code");
+  navigator.clipboard.writeText(code);
+  showToast("Copiado: " + code);
+});
+
 function renderPalette() {
   const mode = copyFormatSelect.value;
   swatchesGrid.innerHTML = '';

@@ -1,13 +1,3 @@
-function makeThumb(img) {
-  const c = document.createElement("canvas");
-  c.width = 96; c.height = 96;
-  const ctx = c.getContext("2d");
-  const ratio = Math.max(96 / img.width, 96 / img.height);
-  const w = img.width * ratio, h = img.height * ratio;
-  ctx.drawImage(img, (96 - w) / 2, (96 - h) / 2, w, h);
-  return c.toDataURL("image/jpeg", 0.7);
-}
-
 const compDrop = document.getElementById('comp-drop');
 const compInput = document.getElementById('comp-input');
 const qualityInput = document.getElementById('comp-quality');
@@ -26,6 +16,7 @@ const downloadAllBtn = document.getElementById('download-all-btn');
 const toastEl = document.getElementById('toast');
 
 let loadedItems = [];
+let reprocessTimer = null;
 
 const themeToggle = document.getElementById('theme-toggle');
 const themeLabel = document.getElementById('theme-label');
@@ -35,43 +26,25 @@ function updateFavicon(theme) {
   if (!fav) return;
   const c1 = theme === 'studio' ? '#0ea5e9' : '#e11900';
   const c2 = theme === 'studio' ? '#f59e0b' : '#7e00bf';
-
   const canvas = document.createElement('canvas');
-  canvas.width = 32;
-  canvas.height = 32;
+  canvas.width = 32; canvas.height = 32;
   const ctx = canvas.getContext('2d');
-
   const grad = ctx.createLinearGradient(0, 0, 32, 32);
-  grad.addColorStop(0, c1);
-  grad.addColorStop(1, c2);
+  grad.addColorStop(0, c1); grad.addColorStop(1, c2);
   ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 32, 32, 8);
-  ctx.fill();
-
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.roundRect(0, 0, 32, 32, 8); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(7, 11); ctx.lineTo(7, 7); ctx.lineTo(11, 7);
   ctx.moveTo(21, 7); ctx.lineTo(25, 7); ctx.lineTo(25, 11);
   ctx.moveTo(25, 21); ctx.lineTo(25, 25); ctx.lineTo(21, 25);
   ctx.moveTo(11, 25); ctx.lineTo(7, 25); ctx.lineTo(7, 21);
   ctx.stroke();
-
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.moveTo(16, 9.5);
-  ctx.lineTo(17.8, 14.2);
-  ctx.lineTo(22.5, 16);
-  ctx.lineTo(17.8, 17.8);
-  ctx.lineTo(16, 22.5);
-  ctx.lineTo(14.2, 17.8);
-  ctx.lineTo(9.5, 16);
-  ctx.lineTo(14.2, 14.2);
-  ctx.closePath();
-  ctx.fill();
-
+  ctx.moveTo(16, 9.5); ctx.lineTo(17.8, 14.2); ctx.lineTo(22.5, 16);
+  ctx.lineTo(17.8, 17.8); ctx.lineTo(16, 22.5); ctx.lineTo(14.2, 17.8);
+  ctx.lineTo(9.5, 16); ctx.lineTo(14.2, 14.2); ctx.closePath(); ctx.fill();
   fav.href = canvas.toDataURL('image/png');
 }
 
@@ -88,9 +61,6 @@ function applyTheme(theme) {
 applyTheme(localStorage.getItem('pixelshift-theme') || 'neon');
 
 themeToggle.addEventListener('click', () => {
-  document.body.classList.remove('theme-transitioning');
-  void document.body.offsetWidth;
-  document.body.classList.add('theme-transitioning');
   const next = document.body.classList.contains('theme-studio') ? 'neon' : 'studio';
   localStorage.setItem('pixelshift-theme', next);
   applyTheme(next);
@@ -100,7 +70,7 @@ function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  window.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
 }
 
 function formatBytes(bytes) {
@@ -111,22 +81,26 @@ function formatBytes(bytes) {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 }
 
+function scheduleReprocess() {
+  clearTimeout(reprocessTimer);
+  reprocessTimer = setTimeout(reprocessAll, 140);
+}
+
 qualityInput.addEventListener('input', () => {
   qualityVal.textContent = qualityInput.value;
-  reprocessAll();
+  scheduleReprocess();
 });
 
 resizePreset.addEventListener('change', () => {
   customWidthGroup.style.display = resizePreset.value === 'custom' ? 'flex' : 'none';
-  reprocessAll();
+  scheduleReprocess();
 });
 
-customWidthInput.addEventListener('input', reprocessAll);
-compFormat.addEventListener('change', reprocessAll);
+customWidthInput.addEventListener('input', scheduleReprocess);
+compFormat.addEventListener('change', scheduleReprocess);
 
 compDrop.addEventListener('click', () => compInput.click());
 addMoreBtn.addEventListener('click', () => compInput.click());
-
 compDrop.addEventListener('dragover', (e) => { e.preventDefault(); compDrop.classList.add('dragover'); });
 compDrop.addEventListener('dragleave', () => compDrop.classList.remove('dragover'));
 compDrop.addEventListener('drop', (e) => {
@@ -134,7 +108,6 @@ compDrop.addEventListener('drop', (e) => {
   compDrop.classList.remove('dragover');
   if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
 });
-
 compInput.addEventListener('change', (e) => {
   if (e.target.files.length) handleFiles(e.target.files);
   compInput.value = '';
@@ -154,11 +127,12 @@ window.addEventListener('paste', (e) => {
 });
 
 clearListBtn.addEventListener('click', () => {
+  loadedItems.forEach(item => { if (item.outputUrl) URL.revokeObjectURL(item.outputUrl); });
   loadedItems = [];
   compList.innerHTML = '';
   resultsArea.style.display = 'none';
   compDrop.style.display = 'block';
-  showToast('Lista limpia');
+  showToast('Memoria liberada y lista limpia');
 });
 
 downloadAllBtn.addEventListener('click', () => {
@@ -170,41 +144,42 @@ downloadAllBtn.addEventListener('click', () => {
       a.href = item.outputUrl;
       a.download = item.outputName;
       a.click();
-    }, idx * 180);
+    }, idx * 160);
   });
-  showToast(`Descargando ${loadedItems.length} imagen(es)...`);
 });
 
-function handleFiles(fileList) {
+async function handleFiles(fileList) {
   const validFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
   if (!validFiles.length) return;
 
   compDrop.style.display = 'none';
   resultsArea.style.display = 'block';
 
-  validFiles.forEach(file => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const item = {
-        id: Math.random().toString(36).slice(2),
-        file,
-        img,
-        origSize: file.size,
-        origW: img.width,
-        origH: img.height,
-        outputUrl: null,
-        thumbUrl: makeThumb(img),
-        outputSize: 0,
-        outputW: img.width,
-        outputH: img.height,
-        outputName: ''
-      };
-      loadedItems.push(item);
-      compressSingle(item).then(() => renderList());
+  for (const file of validFiles) {
+    const bitmap = await createImageBitmap(file);
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = 72; thumbCanvas.height = 72;
+    const tCtx = thumbCanvas.getContext('2d');
+    const r = Math.max(72 / bitmap.width, 72 / bitmap.height);
+    tCtx.drawImage(bitmap, (72 - bitmap.width * r) / 2, (72 - bitmap.height * r) / 2, bitmap.width * r, bitmap.height * r);
+
+    const item = {
+      file,
+      origSize: file.size,
+      origW: bitmap.width,
+      origH: bitmap.height,
+      thumbUrl: thumbCanvas.toDataURL('image/jpeg', 0.65),
+      outputUrl: null,
+      outputSize: 0,
+      outputW: bitmap.width,
+      outputH: bitmap.height,
+      outputName: ''
     };
-    img.src = url;
-  });
+    bitmap.close();
+    loadedItems.push(item);
+    await compressSingle(item);
+  }
+  renderList();
 }
 
 function getTargetDimensions(origW, origH) {
@@ -215,38 +190,34 @@ function getTargetDimensions(origW, origH) {
     ? Math.max(50, parseInt(customWidthInput.value) || origW)
     : parseInt(preset);
 
-  if (origW <= maxDim && origH <= maxDim && preset !== 'custom') {
-    return { w: origW, h: origH };
-  }
-
+  if (origW <= maxDim && origH <= maxDim && preset !== 'custom') return { w: origW, h: origH };
   if (preset === 'custom') {
     if (origW <= maxDim) return { w: origW, h: origH };
     const ratio = maxDim / origW;
     return { w: maxDim, h: Math.round(origH * ratio) };
   }
-
   const ratio = Math.min(maxDim / origW, maxDim / origH);
   return { w: Math.round(origW * ratio), h: Math.round(origH * ratio) };
 }
 
-function compressSingle(item) {
+async function compressSingle(item) {
+  const { w, h } = getTargetDimensions(item.origW, item.origH);
+  const bitmap = await createImageBitmap(item.file, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+
+  let mime = compFormat.value === 'same' ? item.file.type : compFormat.value;
+  if (!['image/webp', 'image/jpeg', 'image/png'].includes(mime)) mime = 'image/webp';
+
+  const quality = parseInt(qualityInput.value) / 100;
+  const ext = mime === 'image/webp' ? 'webp' : (mime === 'image/png' ? 'png' : 'jpg');
+  const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+
   return new Promise((resolve) => {
-    const { w, h } = getTargetDimensions(item.origW, item.origH);
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(item.img, 0, 0, w, h);
-
-    let mime = compFormat.value === 'same' ? item.file.type : compFormat.value;
-    if (!['image/webp', 'image/jpeg', 'image/png'].includes(mime)) mime = 'image/webp';
-
-    const quality = parseInt(qualityInput.value) / 100;
-    const ext = mime === 'image/webp' ? 'webp' : (mime === 'image/png' ? 'png' : 'jpg');
-    const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-
     canvas.toBlob((blob) => {
       if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
       item.outputUrl = URL.createObjectURL(blob);
@@ -261,49 +232,71 @@ function compressSingle(item) {
 
 async function reprocessAll() {
   if (!loadedItems.length) return;
-  await Promise.all(loadedItems.map(item => compressSingle(item)));
+  for (const item of loadedItems) await compressSingle(item);
   renderList();
 }
 
 function renderList() {
   let totalOrig = 0;
   let totalNew = 0;
+  const frag = document.createDocumentFragment();
 
-  compList.innerHTML = '';
-
-  loadedItems.forEach(item => {
+  for (let i = 0; i < loadedItems.length; i++) {
+    const item = loadedItems[i];
     totalOrig += item.origSize;
     totalNew += item.outputSize;
 
     const savedBytes = item.origSize - item.outputSize;
     const savedPct = item.origSize > 0 ? Math.round((savedBytes / item.origSize) * 100) : 0;
     const isSmaller = savedBytes > 0;
-    const badgeBg = isSmaller ? 'rgba(16, 185, 129, 0.18)' : 'rgba(245, 158, 11, 0.18)';
-    const badgeColor = isSmaller ? '#10b981' : '#f59e0b';
-    const badgeLabel = isSmaller ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`;
 
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;';
 
-    row.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;min-width:200px;flex:1;">
-        <img src="${item.thumbUrl || item.outputUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
-        <div style="overflow:hidden;">
-          <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;">${item.outputName}</div>
-          <div style="font-size:12px;opacity:0.7;margin-top:2px;">${item.origW}x${item.origH} -> <strong>${item.outputW}x${item.outputH} px</strong></div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div style="font-size:13px;">
-          <span style="opacity:0.6;text-decoration:line-through;">${formatBytes(item.origSize)}</span>
-          <strong style="margin-left:6px;font-size:14px;">${formatBytes(item.outputSize)}</strong>
-        </div>
-        <span style="padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;background:${badgeBg};color:${badgeColor};">${badgeLabel}</span>
-        <a href="${item.outputUrl}" download="${item.outputName}" class="btn btn-primary" style="padding:7px 14px;font-size:13px;">Descargar</a>
-      </div>
-    `;
-    compList.appendChild(row);
-  });
+    const left = document.createElement('div');
+    left.style.cssText = 'display:flex;align-items:center;gap:12px;min-width:200px;flex:1;';
+
+    const img = document.createElement('img');
+    img.src = item.thumbUrl;
+    img.style.cssText = 'width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);';
+
+    const meta = document.createElement('div');
+    const title = document.createElement('div');
+    title.style.cssText = 'font-weight:600;font-size:14px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    title.textContent = item.outputName;
+
+    const dims = document.createElement('div');
+    dims.style.cssText = 'font-size:12px;opacity:0.7;margin-top:2px;';
+    dims.textContent = `${item.origW}x${item.origH} -> ${item.outputW}x${item.outputH} px`;
+
+    meta.append(title, dims);
+    left.append(img, meta);
+
+    const right = document.createElement('div');
+    right.style.cssText = 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;';
+
+    const sizes = document.createElement('span');
+    sizes.style.fontSize = '13px';
+    sizes.textContent = `${formatBytes(item.origSize)} -> ${formatBytes(item.outputSize)}`;
+
+    const badge = document.createElement('span');
+    badge.style.cssText = `padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;background:${isSmaller ? 'rgba(16,185,129,0.18)' : 'rgba(245,158,11,0.18)'};color:${isSmaller ? '#10b981' : '#f59e0b'};`;
+    badge.textContent = isSmaller ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`;
+
+    const dl = document.createElement('a');
+    dl.href = item.outputUrl;
+    dl.download = item.outputName;
+    dl.className = 'btn btn-primary';
+    dl.style.cssText = 'padding:7px 14px;font-size:13px;';
+    dl.textContent = 'Descargar';
+
+    right.append(sizes, badge, dl);
+    row.append(left, right);
+    frag.appendChild(row);
+  }
+
+  compList.innerHTML = '';
+  compList.appendChild(frag);
 
   const totalDiff = totalOrig - totalNew;
   const totalPct = totalOrig > 0 ? Math.max(0, Math.round((totalDiff / totalOrig) * 100)) : 0;
