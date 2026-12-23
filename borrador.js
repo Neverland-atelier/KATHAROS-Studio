@@ -329,7 +329,7 @@ window.addEventListener("mouseup", () => {
 // ==========================================
 // MOTOR NEURONAL LaMa (ONNX Runtime Web)
 // ==========================================
-const LAMA_MODEL_URL = "https://huggingface.co";
+const LAMA_MODEL_URL = "https://huggingface.co/CyberTimon/RapidRAW-Models/resolve/main/lama_fp16.onnx";
 let lamaSession = null;
 
 async function getLamaSession() {
@@ -340,10 +340,10 @@ async function getLamaSession() {
   const progressEl = document.getElementById("ai-progress");
 
   if (statusBar) statusBar.style.display = "flex";
-  if (statusText) statusText.textContent = "🧠 Descargando modelo IA LaMa (107 MB, solo la primera vez)...";
+  if (statusText) statusText.textContent = "🧠 Descargando LaMa IA (112 MB, se guarda en caché)...";
 
   let modelBuffer;
-  const cacheName = "katharos-ai-models-v1";
+  const cacheName = "katharos-ai-models-v2";
 
   try {
     const cache = await caches.open(cacheName);
@@ -355,9 +355,9 @@ async function getLamaSession() {
       modelBuffer = await cachedResp.arrayBuffer();
     } else {
       const response = await fetch(LAMA_MODEL_URL);
-      if (!response.ok) throw new Error("No se pudo descargar el modelo LaMa");
+      if (!response.ok) throw new Error("HTTP " + response.status);
 
-      const contentLength = +response.headers.get("Content-Length") || 112000000;
+      const contentLength = +response.headers.get("Content-Length") || 117000000;
       const reader = response.body.getReader();
       let received = 0;
       const chunks = [];
@@ -367,7 +367,11 @@ async function getLamaSession() {
         if (done) break;
         chunks.push(value);
         received += value.length;
-        if (progressEl) progressEl.value = Math.min(99, Math.round((received / contentLength) * 100));
+        if (progressEl) {
+          const pct = Math.min(99, Math.round((received / contentLength) * 100));
+          progressEl.value = pct;
+          statusText.textContent = `🧠 Descargando LaMa IA: ${pct}% (${(received/1048576).toFixed(1)} MB)...`;
+        }
       }
 
       const fullArray = new Uint8Array(received);
@@ -383,8 +387,8 @@ async function getLamaSession() {
       }));
     }
 
-    if (statusText) statusText.textContent = "⚙️ Inicializando red neuronal en tu navegador...";
-    ort.env.wasm.wasmPaths = "https://jsdelivr.net";
+    if (statusText) statusText.textContent = "⚙️ Inicializando motor neuronal...";
+    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
     try {
       lamaSession = await ort.InferenceSession.create(modelBuffer, { executionProviders: ["webgpu"] });
@@ -430,7 +434,6 @@ cleanBtn.addEventListener("click", async () => {
   try {
     const session = await getLamaSession();
 
-    // Calcular caja cuadrada centrada en el trazo (mínimo 512px o el tamaño del trazo + margen)
     const cx = Math.floor((minX + maxX) / 2);
     const cy = Math.floor((minY + maxY) / 2);
     const span = Math.max(512, (maxX - minX) + 96, (maxY - minY) + 96);
@@ -441,7 +444,6 @@ cleanBtn.addEventListener("click", async () => {
     const sw = Math.min(w, boxSize);
     const sh = Math.min(h, boxSize);
 
-    // Canvas temporal 512x512 para LaMa
     const SIZE = 512;
     const tmpImg = document.createElement("canvas");
     tmpImg.width = SIZE; tmpImg.height = SIZE;
@@ -456,7 +458,6 @@ cleanBtn.addEventListener("click", async () => {
     const pImg = tImgCtx.getImageData(0, 0, SIZE, SIZE).data;
     const pMask = tMaskCtx.getImageData(0, 0, SIZE, SIZE).data;
 
-    // Dilatar ligeramente la máscara en 512x512 para cubrir halos del texto
     let binMask = new Uint8Array(SIZE * SIZE);
     for (let i = 0; i < SIZE * SIZE; i++) {
       if (pMask[i * 4 + 3] > 10) binMask[i] = 1;
@@ -475,34 +476,49 @@ cleanBtn.addEventListener("click", async () => {
       binMask = dil;
     }
 
-    // Construir tensor [1, 4, 512, 512]: canales 0-2 RGB enmascarado, canal 3 máscara
-    const inputTensorData = new Float32Array(1 * 4 * SIZE * SIZE);
     const planeSize = SIZE * SIZE;
+    const feeds = {};
 
-    for (let i = 0; i < planeSize; i++) {
-      const m = binMask[i];
-      const keep = m === 1 ? 0.0 : 1.0;
-      inputTensorData[i] = (pImg[i * 4] / 255.0) * keep;
-      inputTensorData[planeSize + i] = (pImg[i * 4 + 1] / 255.0) * keep;
-      inputTensorData[planeSize * 2 + i] = (pImg[i * 4 + 2] / 255.0) * keep;
-      inputTensorData[planeSize * 3 + i] = m;
+    if (session.inputNames.length >= 2) {
+      const imgData = new Float32Array(3 * planeSize);
+      const maskFloat = new Float32Array(planeSize);
+      for (let i = 0; i < planeSize; i++) {
+        imgData[i] = pImg[i * 4] / 255.0;
+        imgData[planeSize + i] = pImg[i * 4 + 1] / 255.0;
+        imgData[planeSize * 2 + i] = pImg[i * 4 + 2] / 255.0;
+        maskFloat[i] = binMask[i];
+      }
+      feeds[session.inputNames[0]] = new ort.Tensor("float32", imgData, [1, 3, SIZE, SIZE]);
+      feeds[session.inputNames[1]] = new ort.Tensor("float32", maskFloat, [1, 1, SIZE, SIZE]);
+    } else {
+      const inputTensorData = new Float32Array(4 * planeSize);
+      for (let i = 0; i < planeSize; i++) {
+        const m = binMask[i];
+        const keep = m === 1 ? 0.0 : 1.0;
+        inputTensorData[i] = (pImg[i * 4] / 255.0) * keep;
+        inputTensorData[planeSize + i] = (pImg[i * 4 + 1] / 255.0) * keep;
+        inputTensorData[planeSize * 2 + i] = (pImg[i * 4 + 2] / 255.0) * keep;
+        inputTensorData[planeSize * 3 + i] = m;
+      }
+      feeds[session.inputNames[0]] = new ort.Tensor("float32", inputTensorData, [1, 4, SIZE, SIZE]);
     }
 
-    const inputTensor = new ort.Tensor("float32", inputTensorData, [1, 4, SIZE, SIZE]);
-    const results = await session.run({ [session.inputNames[0]]: inputTensor });
+    const results = await session.run(feeds);
     const outData = results[session.outputNames[0]].data;
 
-    // Reconstruir imagen 512x512 resultante
+    let maxVal = 0;
+    for (let i = 0; i < 1000; i += 10) if (outData[i] > maxVal) maxVal = outData[i];
+    const scale = maxVal <= 1.5 ? 255.0 : 1.0;
+
     const outImgData = tImgCtx.createImageData(SIZE, SIZE);
     for (let i = 0; i < planeSize; i++) {
-      outImgData.data[i * 4] = Math.min(255, Math.max(0, outData[i] * 255));
-      outImgData.data[i * 4 + 1] = Math.min(255, Math.max(0, outData[planeSize + i] * 255));
-      outImgData.data[i * 4 + 2] = Math.min(255, Math.max(0, outData[planeSize * 2 + i] * 255));
-      outImgData.data[i * 4 + 3] = binMask[i] === 1 ? 255 : 0; // Solo pegar la zona reconstruida
+      outImgData.data[i * 4] = Math.min(255, Math.max(0, outData[i] * scale));
+      outImgData.data[i * 4 + 1] = Math.min(255, Math.max(0, outData[planeSize + i] * scale));
+      outImgData.data[i * 4 + 2] = Math.min(255, Math.max(0, outData[planeSize * 2 + i] * scale));
+      outImgData.data[i * 4 + 3] = binMask[i] === 1 ? 255 : 0;
     }
     tImgCtx.putImageData(outImgData, 0, 0);
 
-    // Pegar únicamente los píxeles reconstruidos por LaMa sobre el canvas original (conserva nitidez 100%)
     imgCtx.drawImage(tmpImg, 0, 0, SIZE, SIZE, sx, sy, sw, sh);
 
     maskCtx.clearRect(0, 0, w, h);
