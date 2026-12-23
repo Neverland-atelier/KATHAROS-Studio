@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compresor & Redimensionador — KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="creative-studio">
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="conversor.html">Conversor</a>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span>Optimización Visual • Compresión & Escala Local</span>
+    </div>
+    <h1>Reduce el peso y ajusta <br><span class="hero-highlight">dimensiones al instante</span></h1>
+    <p>
+      Comprime imágenes pesadas en KB/MB o redimensiona a resoluciones web sin perder nitidez ni subir tus archivos a servidores externos.
+    </p>
+  </header>
+
+  <main class="app-wrapper">
+    <div class="app-card">
+
+      <!-- Controles de compresión y escala -->
+      <div class="controls">
+        <div class="control-group">
+          <div class="label-row">
+            <label for="comp-quality">Nivel de compresión (Calidad)</label>
+            <span class="quality-badge"><strong id="comp-quality-val">82</strong> %</span>
+          </div>
+          <input type="range" id="comp-quality" min="10" max="100" value="82">
+        </div>
+
+        <div class="control-group">
+          <label for="resize-preset">Resolución de salida</label>
+          <select id="resize-preset">
+            <option value="original" selected>Tamaño original (100%)</option>
+            <option value="1920">Full HD (máx. 1920 px)</option>
+            <option value="1280">Web HD (máx. 1280 px)</option>
+            <option value="1080">Redes / Instagram (máx. 1080 px)</option>
+            <option value="800">Miniatura / Blog (máx. 800 px)</option>
+            <option value="custom">Personalizado (Ancho px)</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="custom-width-group" style="display: none;">
+          <label for="custom-width">Ancho máximo (px)</label>
+          <input type="number" id="custom-width" min="50" max="8000" value="1200" style="padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.25); color: inherit; font-size: 14px;">
+        </div>
+
+        <div class="control-group">
+          <label for="comp-format">Formato optimizado</label>
+          <select id="comp-format">
+            <option value="image/webp" selected>WebP (Máximo ahorro)</option>
+            <option value="image/jpeg">JPEG (Compatible universal)</option>
+            <option value="same">Mantener formato original</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Zona de carga -->
+      <div class="drop-zone" id="comp-drop">
+        <div class="drop-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p><strong>Arrastra tus imágenes aquí</strong>, haz clic o pega con <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+        <span class="hint">Soporta lotes múltiples • Vista previa en vivo del peso ahorrado</span>
+        <input type="file" id="comp-input" accept="image/*" multiple hidden>
+      </div>
+
+      <!-- Resultados en lote -->
+      <div id="comp-results-area" style="display: none; margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 16px;">
+          <div>
+            <span style="font-size: 13px; opacity: 0.85;">Ahorro total en lote:</span>
+            <strong id="total-saved-badge" style="font-size: 16px; color: #10b981; margin-left: 6px;">0 KB (0%)</strong>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" id="add-more-btn">+ Añadir más</button>
+            <button type="button" class="btn btn-danger" id="clear-list-btn">Limpiar lista</button>
+            <button type="button" class="btn btn-success" id="download-all-btn">Descargar todo</button>
+          </div>
+        </div>
+
+        <div id="comp-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer pro-footer">
+    <div class="footer-inner">
+      <span><strong>KATHAROS Studio</strong> <span class="ver-tag">v1.1</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com/Neverland-atelier" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="compresor.js"></script>
+</body>
+</html>
