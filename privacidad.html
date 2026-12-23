@@ -29,9 +29,30 @@
       </a>
       <div class="nav-links">
         <a href="index.html">Inicio</a>
-        <a href="conversor.html">Conversor</a>
-        <a href="compresor.html">Compresor</a>
-        <a href="paleta.html">Paleta</a>
+        <div class="tools-dropdown">
+          <button type="button" class="tools-drop-btn" aria-expanded="false">
+            <span>Herramientas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tools-drop-menu">
+            <a href="conversor.html" class="drop-item">
+              <span class="drop-title">Conversor de Formatos</span>
+              <span class="drop-sub">WebP, JPG, PNG en lote + ZIP</span>
+            </a>
+            <a href="compresor.html" class="drop-item">
+              <span class="drop-title">Compresor & Escala</span>
+              <span class="drop-sub">Reduce MB y ajusta resoluciones</span>
+            </a>
+            <a href="paleta.html" class="drop-item">
+              <span class="drop-title">Extractor de Paleta</span>
+              <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
+            </a>
+            <a href="privacidad.html" class="drop-item">
+              <span class="drop-title">Limpiador EXIF</span>
+              <span class="drop-sub">Elimina GPS y metadatos ocultos</span>
+            </a>
+          </div>
+        </div>
         <span class="nav-divider"></span>
         <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
           <span class="theme-dot"></span>
