@@ -343,7 +343,7 @@ async function getMiganSession() {
   if (statusText) statusText.textContent = "🧠 Descargando modelo IA (28 MB, solo la primera vez)...";
 
   let modelBuffer;
-  const cacheName = "katharos-migan-v3";
+  const cacheName = "katharos-migan-v4";
 
   try {
     const cache = await caches.open(cacheName);
