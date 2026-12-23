@@ -39,9 +39,11 @@
 
 ### Módulos y Diseño
 
-◈ **Conversor y Optimizador** (`conversor.html`) — Transforma lotes a <kbd>WebP</kbd>, <kbd>JPG</kbd> o <kbd>PNG</kbd> con perfiles rápidos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.<br>
-✦ **Borrador de Textos IA** (`borrador.html`) — Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos mediante *inpainting* local.<br>
-◐ **Selector de Atmósfera** (`style.css`) — Alterna en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
+* **Conversor y Optimizador** (`conversor.html`) — Transforma lotes a <kbd>WebP</kbd>, <kbd>JPG</kbd> o <kbd>PNG</kbd> con perfiles rápidos (*Web Ligero*, *Alta Calidad*, *Redes/JPG*), reduciendo hasta un **85% el peso** sin perder nitidez.
+
+* **Borrador de Textos IA** (`borrador.html`) — Pincel de grosor ajustable para eliminar subtítulos, marcas de agua u objetos sobre sujetos y fondos complejos mediante *inpainting* local.
+
+* **Selector de Atmósfera** (`style.css`) — Alterna en un clic entre **Studio Cyan** (cian eléctrico + ámbar) y **Neon / Chic** (magenta + violeta neón).
 
 ---
 
@@ -49,16 +51,19 @@
 
 | Característica | ✦ KATHAROS Studio | Webs Online Comunes |
 | :--- | :--- | :--- |
-| **Privacidad** | **0 Bytes enviados** (todo corre en tu RAM) | Archivos subidos a servidores externos |
-| **Límite por lote** | **Ilimitado** (según la capacidad de tu equipo) | Máximo 3 a 5 imágenes gratis |
-| **Velocidad y acceso** | **Instantáneo** · Cero anuncios ni esperas | Colas de procesamiento y pop-ups |
+| **Privacidad** | <img src="https://img.shields.io/badge/0_Bytes_Enviados-0D9488?style=flat-square" alt="0 Bytes"> Todo corre en tu RAM | Archivos subidos a servidores externos |
+| **Límite por lote** | <img src="https://img.shields.io/badge/Ilimitado_(RAM)-0284C7?style=flat-square" alt="Ilimitado"> Según tu equipo | Máximo 3 a 5 imágenes gratis |
+| **Velocidad y acceso** | <img src="https://img.shields.io/badge/Instant%C3%A1neo-D97706?style=flat-square" alt="Instantáneo"> Cero anuncios ni esperas | Colas de procesamiento y pop-ups |
+
+> [!NOTE]
+> **Arquitectura 100% estática:** Construido íntegramente con **HTML5 Canvas**, **CSS3** y **JavaScript puro**, sin frameworks pesados ni dependencias externas.
 
 ---
 
 ### Ejecución local
 
 ```bash
-git clone https://github.com
+git clone https://https://github.com
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
