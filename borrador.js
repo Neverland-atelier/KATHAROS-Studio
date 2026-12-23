@@ -327,7 +327,7 @@ window.addEventListener("mouseup", () => {
 });
 
 // ==========================================
-// MOTOR RÁPIDO CONTENT-AWARE (0 MB • Cero Lag)
+// MOTOR TELEA INPAINTING (Estándar OpenCV • Instantáneo)
 // ==========================================
 cleanBtn.addEventListener("click", () => {
   const w = imgCanvas.width;
@@ -352,7 +352,7 @@ cleanBtn.addEventListener("click", () => {
     return;
   }
 
-  const pad = 40;
+  const pad = 24;
   const rx = Math.max(0, minX - pad);
   const ry = Math.max(0, minY - pad);
   const rw = Math.min(w - rx, (maxX - minX) + pad * 2);
@@ -361,132 +361,185 @@ cleanBtn.addEventListener("click", () => {
   const cropImg = imgCtx.getImageData(rx, ry, rw, rh);
   const cropMaskData = maskCtx.getImageData(rx, ry, rw, rh).data;
   const data = cropImg.data;
-  let mask = new Uint8Array(rw * rh);
+  const size = rw * rh;
 
-  for (let i = 0; i < rw * rh; i++) {
-    if (cropMaskData[i * 4 + 3] > 5) mask[i] = 1;
+  // Estados Telea: 0 = KNOWN (sano), 1 = BAND (borde activo), 2 = INSIDE (por limpiar)
+  const flag = new Uint8Array(size);
+  const dist = new Float32Array(size);
+  dist.fill(1e6);
+
+  // Máscara inicial + dilatación de 5px para comer halos JPG rojos/oscuros
+  let rawMask = new Uint8Array(size);
+  for (let i = 0; i < size; i++) {
+    if (cropMaskData[i * 4 + 3] > 5) rawMask[i] = 1;
   }
-
-  // Dilatar 6px para cubrir cualquier halo rojo/blanco alrededor de las letras
-  for (let d = 0; d < 6; d++) {
-    const dilated = new Uint8Array(mask);
+  for (let d = 0; d < 5; d++) {
+    const dil = new Uint8Array(rawMask);
     for (let y = 0; y < rh; y++) {
       for (let x = 0; x < rw; x++) {
         const idx = y * rw + x;
-        if (mask[idx] === 1) {
-          if (x > 0) dilated[idx - 1] = 1;
-          if (x < rw - 1) dilated[idx + 1] = 1;
-          if (y > 0) dilated[idx - rw] = 1;
-          if (y < rh - 1) dilated[idx + rw] = 1;
+        if (rawMask[idx] === 1) {
+          if (x > 0) dil[idx - 1] = 1;
+          if (x < rw - 1) dil[idx + 1] = 1;
+          if (y > 0) dil[idx - rw] = 1;
+          if (y < rh - 1) dil[idx + rw] = 1;
         }
       }
     }
-    mask = dilated;
+    rawMask = dil;
   }
 
-  const originalMask = new Uint8Array(mask);
+  const originalMask = new Uint8Array(rawMask);
+  const band = [];
 
-  // Relleno por búsqueda de parches 5x5 sanos (no mezcla colores opuestos)
-  const patchRadius = 2;
-  const searchRadius = 24;
-  let remaining = true;
-  let pass = 0;
-  const maxPasses = Math.max(rw, rh) * 2;
+  for (let y = 0; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      const idx = y * rw + x;
+      if (rawMask[idx] === 0) {
+        flag[idx] = 0;
+        dist[idx] = 0;
+      } else {
+        flag[idx] = 2;
+      }
+    }
+  }
 
-  while (remaining && pass < maxPasses) {
-    remaining = false;
-    pass++;
-    const nextMask = new Uint8Array(mask);
-
-    for (let y = 0; y < rh; y++) {
-      for (let x = 0; x < rw; x++) {
-        const idx = y * rw + x;
-        if (mask[idx] === 1) {
-          // Verificar si tiene al menos 2 vecinos sanos en 3x3
-          let knownCount = 0;
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              const nx = x + dx, ny = y + dy;
-              if (nx >= 0 && nx < rw && ny >= 0 && ny < rh && mask[ny * rw + nx] === 0) {
-                knownCount++;
-              }
-            }
-          }
-
-          if (knownCount >= 2) {
-            // Buscar el parche 5x5 sano más parecido en el entorno
-            let bestErr = Infinity;
-            let bestR = 0, bestG = 0, bestB = 0;
-
-            for (let sy = Math.max(patchRadius, y - searchRadius); sy <= Math.min(rh - 1 - patchRadius, y + searchRadius); sy += 2) {
-              for (let sx = Math.max(patchRadius, x - searchRadius); sx <= Math.min(rw - 1 - patchRadius, x + searchRadius); sx += 2) {
-                // Asegurar que el parche candidato esté 100% fuera de la máscara original
-                let isCleanPatch = true;
-                for (let py = -patchRadius; py <= patchRadius; py++) {
-                  for (let px = -patchRadius; px <= patchRadius; px++) {
-                    if (originalMask[(sy + py) * rw + (sx + px)] === 1) {
-                      isCleanPatch = false;
-                      break;
-                    }
-                  }
-                  if (!isCleanPatch) break;
-                }
-                if (!isCleanPatch) continue;
-
-                // Comparar píxeles ya conocidos alrededor de (x,y) contra (sx,sy)
-                let err = 0;
-                let compared = 0;
-                for (let py = -patchRadius; py <= patchRadius; py++) {
-                  const ty = y + py;
-                  if (ty < 0 || ty >= rh) continue;
-                  for (let px = -patchRadius; px <= patchRadius; px++) {
-                    const tx = x + px;
-                    if (tx < 0 || tx >= rw) continue;
-                    const tIdx = ty * rw + tx;
-                    if (mask[tIdx] === 0) {
-                      const sIdx = (sy + py) * rw + (sx + px);
-                      const tp = tIdx * 4;
-                      const sp = sIdx * 4;
-                      err += Math.abs(data[tp] - data[sp]) + Math.abs(data[tp + 1] - data[sp + 1]) + Math.abs(data[tp + 2] - data[sp + 2]);
-                      compared++;
-                    }
-                  }
-                }
-
-                if (compared > 0) {
-                  const avgErr = err / compared;
-                  if (avgErr < bestErr) {
-                    bestErr = avgErr;
-                    const centerP = (sy * rw + sx) * 4;
-                    bestR = data[centerP];
-                    bestG = data[centerP + 1];
-                    bestB = data[centerP + 2];
-                  }
-                }
-              }
-            }
-
-            const p = idx * 4;
-            if (bestErr < Infinity) {
-              data[p] = bestR;
-              data[p + 1] = bestG;
-              data[p + 2] = bestB;
-            }
-            nextMask[idx] = 0;
-          } else {
-            remaining = true;
-          }
+  // Inicializar frontera (BAND) con los píxeles INSIDE que tocan píxeles KNOWN
+  for (let y = 0; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      const idx = y * rw + x;
+      if (flag[idx] === 2) {
+        if ((x > 0 && flag[idx - 1] === 0) ||
+            (x < rw - 1 && flag[idx + 1] === 0) ||
+            (y > 0 && flag[idx - rw] === 0) ||
+            (y < rh - 1 && flag[idx + rw] === 0)) {
+          flag[idx] = 1;
+          dist[idx] = 1;
+          band.push(idx);
         }
       }
     }
-    mask.set(nextMask);
+  }
+
+  // Medir micro-grano del papel/fondo sano para que no quede liso
+  let grainSum = 0, grainSamples = 0;
+  for (let y = 1; y < rh - 1; y++) {
+    for (let x = 1; x < rw - 1; x++) {
+      const idx = y * rw + x;
+      if (flag[idx] === 0 && flag[idx - 1] === 0) {
+        const p1 = idx * 4, p2 = (idx - 1) * 4;
+        grainSum += Math.abs(data[p1] - data[p2]);
+        grainSamples++;
+      }
+    }
+  }
+  const grainAmp = grainSamples > 0 ? Math.min(8, (grainSum / grainSamples) * 0.7) : 2;
+
+  const radius = 4; // Radio de muestreo Telea
+
+  // Propagación Fast Marching desde el borde hacia el centro
+  while (band.length > 0) {
+    // Extraer el píxel de la frontera con menor distancia (más pegado al borde sano)
+    let minIdxInBand = 0;
+    for (let i = 1; i < band.length; i++) {
+      if (dist[band[i]] < dist[band[minIdxInBand]]) {
+        minIdxInBand = i;
+      }
+    }
+    const idx = band[minIdxInBand];
+    band[minIdxInBand] = band[band.length - 1];
+    band.pop();
+
+    flag[idx] = 0; // Ahora pasa a ser KNOWN
+    const cx = idx % rw;
+    const cy = (idx / rw) | 0;
+
+    // Calcular gradiente de distancia (dirección hacia adentro)
+    const dL = cx > 0 ? dist[idx - 1] : dist[idx];
+    const dR = cx < rw - 1 ? dist[idx + 1] : dist[idx];
+    const dU = cy > 0 ? dist[idx - rw] : dist[idx];
+    const dD = cy < rh - 1 ? dist[idx + rw] : dist[idx];
+    const gradX = (dR - dL) * 0.5;
+    const gradY = (dD - dU) * 0.5;
+
+    let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+
+    for (let dy = -radius; dy <= radius; dy++) {
+      const ny = cy + dy;
+      if (ny < 0 || ny >= rh) continue;
+      for (let dx = -radius; dx <= radius; dx++) {
+        const nx = cx + dx;
+        if (nx < 0 || nx >= rw) continue;
+        const nIdx = ny * rw + nx;
+
+        if (flag[nIdx] === 0 && (dx !== 0 || dy !== 0)) {
+          const r2 = dx * dx + dy * dy;
+          if (r2 > radius * radius) continue;
+
+          const len = Math.sqrt(r2);
+          // Peso direccional Telea (favorece continuar líneas/bordes rectos)
+          const dirWeight = Math.abs((dx * gradX + dy * gradY) / len) + 0.15;
+          // Peso por distancia geométrica
+          const dstWeight = 1.0 / (r2 * len);
+          // Peso por nivel de curva
+          const levWeight = 1.0 / (1.0 + Math.abs(dist[nIdx] - dist[idx]));
+
+          const weight = dirWeight * dstWeight * levWeight;
+          const p = nIdx * 4;
+          rSum += data[p] * weight;
+          gSum += data[p + 1] * weight;
+          bSum += data[p + 2] * weight;
+          wSum += weight;
+        }
+      }
+    }
+
+    if (wSum > 0) {
+      const p = idx * 4;
+      const noise = (Math.random() - 0.5) * grainAmp;
+      data[p] = Math.min(255, Math.max(0, (rSum / wSum) + noise));
+      data[p + 1] = Math.min(255, Math.max(0, (gSum / wSum) + noise));
+      data[p + 2] = Math.min(255, Math.max(0, (bSum / wSum) + noise));
+    }
+
+    // Expandir frontera a vecinos INSIDE (2)
+    const n4 = [
+      cx > 0 ? idx - 1 : -1,
+      cx < rw - 1 ? idx + 1 : -1,
+      cy > 0 ? idx - rw : -1,
+      cy < rh - 1 ? idx + rw : -1
+    ];
+
+    for (let nIdx of n4) {
+      if (nIdx !== -1 && flag[nIdx] === 2) {
+        flag[nIdx] = 1;
+        dist[nIdx] = dist[idx] + 1;
+        band.push(nIdx);
+      }
+    }
+  }
+
+  // Difuminado sutil de 1 pasada en el borde de la máscara para integración invisible
+  const copy = new Uint8ClampedArray(data);
+  for (let y = 1; y < rh - 1; y++) {
+    for (let x = 1; x < rw - 1; x++) {
+      const idx = y * rw + x;
+      if (originalMask[idx] === 1) {
+        const p = idx * 4;
+        const pL = (idx - 1) * 4, pR = (idx + 1) * 4;
+        const pU = (idx - rw) * 4, pD = (idx + rw) * 4;
+        data[p] = (copy[p] * 4 + copy[pL] + copy[pR] + copy[pU] + copy[pD]) / 8;
+        data[p + 1] = (copy[p + 1] * 4 + copy[pL + 1] + copy[pR + 1] + copy[pU + 1] + copy[pD + 1]) / 8;
+        data[p + 2] = (copy[p + 2] * 4 + copy[pL + 2] + copy[pR + 2] + copy[pU + 2] + copy[pD + 2]) / 8;
+      }
+    }
   }
 
   imgCtx.putImageData(cropImg, rx, ry);
   maskCtx.clearRect(0, 0, w, h);
   undoStack.push(imgCtx.getImageData(0, 0, w, h));
   updateDownloadLink();
-  showToast("✨ Selección limpiada al instante");
+  showToast("✨ Limpiado con motor Telea");
 });
 
 function updateDownloadLink() {
