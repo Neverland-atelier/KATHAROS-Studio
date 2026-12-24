@@ -1,0 +1,19 @@
+{
+  "name": "KATHAROS Studio",
+  "short_name": "KATHAROS",
+  "description": "Suite creativa y de optimización web 100% local impulsada por HTML5 Canvas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -6,6 +6,8 @@
   <title>Ajustador de Proporciones • KATHAROS Studio</title>
   <link id="dynamic-favicon" rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#090b10">
 </head>
 <body>
   <div class="ambient-glow glow-1"></div>
@@ -158,5 +160,10 @@
   </footer>
   <div id="toast" class="toast"></div>
   <script src="recortador.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>

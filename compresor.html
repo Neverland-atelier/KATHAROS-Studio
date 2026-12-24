@@ -6,6 +6,8 @@
   <title>Compresor & Redimensionador — KATHAROS Studio</title>
   <link id="dynamic-favicon" rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#090b10">
 </head>
 <body class="creative-studio">
 
@@ -219,5 +221,10 @@
   <div class="toast" id="toast"></div>
 
   <script src="compresor.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>
