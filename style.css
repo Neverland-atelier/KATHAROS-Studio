@@ -35,8 +35,6 @@ html {
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--text);
   line-height: 1.5;
   overflow-x: hidden;
@@ -418,8 +416,6 @@ body.theme-transitioning::after {
   font-weight: 600;
   color: #f8fafc;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
-  will-change: clip-path, opacity;
-  animation: wipeTextOnly 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .caption-tag {
@@ -439,7 +435,7 @@ body.theme-transitioning::after {
   border-radius: 2px;
   background: var(--bright-secondary);
   box-shadow: 0 0 12px var(--bright-secondary), 0 0 4px #ffffff;
-  animation: scannerAcrossText 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  display: none;
 }
 
 @keyframes wipeTextOnly {
@@ -901,14 +897,11 @@ input[type="range"]::-webkit-slider-thumb {
 
 .orig-box {
   opacity: 0.72;
-  transform: scale(1.04);
-  animation: shrinkPulse 3.2s infinite ease-in-out;
 }
 
 .opt-box {
   border-color: rgba(16, 185, 129, 0.45);
   background: rgba(16, 185, 129, 0.08);
-  animation: popOpt 3.2s infinite ease-in-out;
 }
 
 .res-dim {
@@ -940,7 +933,6 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: rgba(14, 165, 233, 0.15);
   color: #38bdf8;
-  animation: squeezeIcon 3.2s infinite ease-in-out;
 }
 
 @keyframes shrinkPulse {
