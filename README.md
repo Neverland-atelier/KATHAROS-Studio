@@ -3,16 +3,17 @@
 <img src="./header-cyan.png" alt="KATHAROS Studio" width="800">
 
 <p>
-  <img src="https://shields.io" alt="HTML5 Canvas">
-  <img src="https://shields.io" alt="JavaScript">
-  <img src="https://shields.io" alt="Atmósferas">
-  <img src="https://shields.io" alt="Privacidad">
-  <img src="https://shields.io" alt="PWA Offline">
+  <img src="https://img.shields.io/badge/Motor-HTML5_Canvas-06B6D4?style=flat-square&labelColor=0F172A&logo=html5&logoColor=38BDF8" alt="HTML5 Canvas">
+  <img src="https://img.shields.io/badge/L%C3%B3gica-JavaScript_ES6-0284C7?style=flat-square&labelColor=0F172A&logo=javascript&logoColor=FACC15" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Atm%C3%B3sferas-Studio_Cyan_%7C_Neon-D97706?style=flat-square&labelColor=0F172A&logo=css3&logoColor=FBBF24" alt="Atmósferas">
+  <img src="https://img.shields.io/badge/Privacidad-100%25_Local-0D9488?style=flat-square&labelColor=0F172A" alt="Privacidad">
+  <img src="https://shields.ioPWA-Instalable_Offline-06B6D4?style=flat-square&labelColor=0F172A" alt="PWA">
 </p>
 
+
 <p>
-  <a href="https://github.io" target="_blank">
-    <img src="https://shields.io" alt="Abrir KATHAROS Studio">
+  <a href="https://neverland-atelier.github.io/KATHAROS-Studio/" target="_blank">
+    <img src="https://img.shields.io/badge/%E2%9C%A6_Abrir_KATHAROS_Studio-En_Vivo-06B6D4?style=for-the-badge&labelColor=0F172A" alt="Abrir KATHAROS Studio">
   </a>
 </p>
 
@@ -29,18 +30,18 @@
       Arrastra carpetas completas o pega capturas directo desde el portapapeles con <kbd>Ctrl</kbd> + <kbd>V</kbd>.
     </td>
     <td width="33%" valign="top">
-      <h4>02 · Optimiza o crea</h4>
-      Ajusta calidad, proporciones sociales, códigos QR, tarjetas Open Graph o limpia metadatos EXIF en lote.
+      <h4>02 · Optimiza o limpia</h4>
+      Ajusta calidad y tamaño en lote, o pasa el pincel sobre textos y logos para reconstruir el fondo.
     </td>
     <td width="33%" valign="top">
       <h4>03 · Verifica y exporta</h4>
-      Compara el antes y después píxel por píxel y descarga en <strong>WebP</strong>, <strong>PNG</strong>, <strong>JPG</strong> o empaquetado en <strong>ZIP</strong>.
+      Compara el antes y después píxel por píxel y descarga suelto o empaquetado en <strong>ZIP</strong>.
     </td>
   </tr>
 </table>
 
 > [!TIP]
-> **Flujo instantáneo y PWA Offline:** Puedes instalar **KATHAROS Studio** como aplicación nativa en tu PC o móvil desde Chrome/Edge para usar todas las herramientas incluso sin conexión a internet.
+> **Flujo instantáneo:** No necesitas abrir cuadros de diálogo; copia cualquier imagen o captura y presiona <kbd>Ctrl</kbd> + <kbd>V</kbd> en cualquier pantalla para cargarla al instante.
 
 ---
 
@@ -48,14 +49,14 @@
 
 | Herramienta | Función principal | Salida |
 | :--- | :--- | :--- |
-| **Ajustador de Proporciones** | Encuadre `1:1`, `4:5`, `9:16` y `16:9` con extracción automática de color de fondo | <img src="https://shields.io" alt="Formatos"> |
-| **Compresor & Escala** | Reduce peso en MB y ajusta resoluciones en lote sin perder nitidez | <img src="https://shields.io" alt="ZIP"> |
-| **Conversor de Formatos** | Transformación masiva entre formatos modernos con comparador visual | <img src="https://shields.io" alt="Formatos"> |
-| **Extractor de Paleta** | Extrae colores dominantes y tonos exactos con cuentagotas | <img src="https://shields.io" alt="Colores"> |
-| **Generador de Códigos QR** | QR personalizados para URL, Wi-Fi, WhatsApp y texto con logotipo central | <img src="https://shields.io" alt="QR"> |
-| **Generador de Favicons** | Kit completo para navegadores, iOS, Android/PWA y etiquetas `<head>` | <img src="https://shields.io" alt="PWA"> |
-| **Generador Open Graph & SEO** | Tarjetas sociales `1200 × 630 px` y metaetiquetas HTML listas para copiar | <img src="https://shields.io" alt="SEO"> |
-| **Limpiador EXIF** | Elimina ubicación GPS, cámara y metadatos ocultos antes de compartir | <img src="https://shields.io" alt="EXIF"> |
+| **Ajustador de Proporciones** | Encuadre `1:1`, `4:5`, `9:16` y `16:9` con extracción automática de color | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
+| **Compresor & Escala** | Reduce peso en MB y ajusta resoluciones en lote sin perder nitidez | <img src="https://shields.ioLote_%2B_ZIP-0284C7?style=flat-square" alt="ZIP"> |
+| **Conversor de Formatos** | Transformación masiva entre formatos modernos con comparador visual | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
+| **Extractor de Paleta** | Extrae colores dominantes y tonos exactos con cuentagotas | <img src="https://shields.ioHEX_%7C_RGB-D97706?style=flat-square" alt="Colores"> |
+| **Generador de Códigos QR** | QR personalizados para URL, Wi-Fi, WhatsApp y texto con logo central | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-0D9488?style=flat-square" alt="QR"> |
+| **Generador de Favicons** | Kit completo para navegadores, iOS, Android/PWA y etiquetas `<head>` | <img src="https://shields.ioKit_PWA_%2B_ZIP-0284C7?style=flat-square" alt="PWA"> |
+| **Generador Open Graph & SEO** | Tarjetas sociales `1200 × 630 px` y metaetiquetas HTML listas para copiar | <img src="https://shields.io1200x630_%2B_Meta-D97706?style=flat-square" alt="SEO"> |
+| **Limpiador EXIF** | Elimina ubicación GPS, cámara y metadatos ocultos antes de compartir | <img src="https://shields.io0_Metadatos-0D9488?style=flat-square" alt="EXIF"> |
 
 ---
 
@@ -63,9 +64,9 @@
 
 | Característica | ✦ KATHAROS Studio | Webs Online Comunes |
 | :--- | :--- | :--- |
-| **Privacidad** | <img src="https://shields.io" alt="0 Bytes"> Todo corre en tu RAM | Archivos subidos a servidores externos |
-| **Límite por lote** | <img src="https://shields.io" alt="Ilimitado"> Según tu equipo | Máximo 3 a 5 imágenes gratis |
-| **Velocidad y acceso** | <img src="https://shields.io" alt="Instantáneo"> Funciona incluso Offline | Colas de procesamiento y pop-ups |
+| **Privacidad** | <img src="https://img.shields.io/badge/0_Bytes_Enviados-0D9488?style=flat-square" alt="0 Bytes"> Todo corre en tu RAM | Archivos subidos a servidores externos |
+| **Límite por lote** | <img src="https://img.shields.io/badge/Ilimitado_(RAM)-0284C7?style=flat-square" alt="Ilimitado"> Según tu equipo | Máximo 3 a 5 imágenes gratis |
+| **Velocidad y acceso** | <img src="https://img.shields.io/badge/Instant%C3%A1neo-D97706?style=flat-square" alt="Instantáneo"> Cero anuncios ni esperas | Colas de procesamiento y pop-ups |
 
 > [!NOTE]
 > **Arquitectura 100% estática:** Construido íntegramente con **HTML5 Canvas**, **CSS3** y **JavaScript puro**, sin frameworks pesados ni dependencias externas.
@@ -75,7 +76,7 @@
 ### Ejecución local
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Neverland-atelier/KATHAROS-Studio
 cd KATHAROS-Studio
 python3 -m http.server 8000
 ```
