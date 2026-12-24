@@ -145,14 +145,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const themeToggle = document.getElementById('theme-toggle');
   const themeLabel = document.getElementById('theme-label');
-  if (localStorage.getItem('katharos-theme') === 'studio') {
+  function updateFavicon(theme) {
+    const fav = document.getElementById("dynamic-favicon");
+    if (!fav) return;
+    const c1 = theme === "studio" ? "#0ea5e9" : "#e11900";
+    const c2 = theme === "studio" ? "#f59e0b" : "#7e00bf";
+    const c = document.createElement("canvas");
+    c.width = 32; c.height = 32;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 32, 32);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(0, 0, 32, 32, 8); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(7, 11); ctx.lineTo(7, 7); ctx.lineTo(11, 7);
+    ctx.moveTo(21, 7); ctx.lineTo(25, 7); ctx.lineTo(25, 11);
+    ctx.moveTo(25, 21); ctx.lineTo(25, 25); ctx.lineTo(21, 25);
+    ctx.moveTo(11, 25); ctx.lineTo(7, 25); ctx.lineTo(7, 21);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(16, 9.5); ctx.lineTo(17.8, 14.2); ctx.lineTo(22.5, 16);
+    ctx.lineTo(17.8, 17.8); ctx.lineTo(16, 22.5); ctx.lineTo(14.2, 17.8);
+    ctx.lineTo(9.5, 16); ctx.lineTo(14.2, 14.2); ctx.closePath(); ctx.fill();
+    fav.href = c.toDataURL("image/png");
+  }
+
+  const savedTheme = localStorage.getItem('katharos-theme') || 'neon';
+  updateFavicon(savedTheme);
+  if (savedTheme === 'studio') {
     document.body.classList.add('theme-studio');
     if (themeLabel) themeLabel.textContent = 'Studio Cyan';
   }
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
       const isStudio = document.body.classList.toggle('theme-studio');
-      localStorage.setItem('katharos-theme', isStudio ? 'studio' : 'neon');
+      const next = isStudio ? 'studio' : 'neon';
+      localStorage.setItem('katharos-theme', next);
+      updateFavicon(next);
       if (themeLabel) themeLabel.textContent = isStudio ? 'Studio Cyan' : 'Neon / Chic';
     });
   }
