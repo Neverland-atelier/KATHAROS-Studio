@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador Open Graph & SEO • KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <div class="tools-dropdown">
+          <button type="button" class="tools-drop-btn" aria-expanded="false">
+            <span>Herramientas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tools-drop-menu">
+            <a href="recortador.html" class="drop-item">
+              <span class="drop-title">Ajustador de Proporciones</span>
+              <span class="drop-sub">Encuadre 1:1, 4:5, 9:16 y 16:9</span>
+            </a>
+            <a href="compresor.html" class="drop-item">
+              <span class="drop-title">Compresor & Escala</span>
+              <span class="drop-sub">Reduce MB y ajusta resoluciones</span>
+            </a>
+            <a href="conversor.html" class="drop-item">
+              <span class="drop-title">Conversor de Formatos</span>
+              <span class="drop-sub">WebP, JPG, PNG en lote + ZIP</span>
+            </a>
+            <a href="paleta.html" class="drop-item">
+              <span class="drop-title">Extractor de Paleta</span>
+              <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
+            </a>
+            <a href="qr.html" class="drop-item">
+              <span class="drop-title">Generador de Códigos QR</span>
+              <span class="drop-sub">URL, Wi-Fi, WhatsApp en WebP/PNG</span>
+            </a>
+            <a href="favicons.html" class="drop-item">
+              <span class="drop-title">Generador de Favicons</span>
+              <span class="drop-sub">Pack PWA, iOS y etiquetas HTML</span>
+            </a>
+            <a href="og-studio.html" class="drop-item">
+              <span class="drop-title">Generador Open Graph & SEO</span>
+              <span class="drop-sub">Tarjetas 1200×630 y metaetiquetas</span>
+            </a>
+            <a href="privacidad.html" class="drop-item">
+              <span class="drop-title">Limpiador EXIF</span>
+              <span class="drop-sub">Elimina GPS y metadatos ocultos</span>
+            </a>
+          </div>
+        </div>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>
+      <span>SEO & Social Cards • Estándar 1200 × 630 px</span>
+    </div>
+    <h1>Diseña tarjetas Open Graph <br><span class="hero-highlight">listas para compartir tu web</span></h1>
+    <p>Genera la portada social (og:image) para WhatsApp, X, LinkedIn o GitHub junto con las metaetiquetas HTML exactas.</p>
+  </header>
+
+  <main class="app-wrapper">
+    <div class="app-card">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; align-items: start;">
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Etiqueta / Categoría</label>
+              <input type="text" id="og-badge" value="KATHAROS STUDIO • v1.0" style="width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:13px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Dominio / Autor</label>
+              <input type="text" id="og-domain" value="neverland-atelier.github.io" style="width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:13px;">
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Título principal</label>
+            <input type="text" id="og-title" value="Suite Creativa Web 100% Local" style="width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Descripción corta</label>
+            <textarea id="og-desc" rows="2" style="width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:13px; resize:vertical;">Convierte, comprime, ajusta proporciones y crea códigos QR sin subir archivos a la nube.</textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 44px 44px; gap: 8px; align-items: end;">
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Estilo visual</label>
+              <select id="og-preset" style="width:100%; height:38px; padding:0 10px; border-radius:9px; border:1px solid var(--border); background:#11151f; color:inherit; font-size:13px;">
+                <option value="neon" selected>Neon Red & Violet</option>
+                <option value="cyan">Studio Cyan & Amber</option>
+                <option value="emerald">Emerald Dark</option>
+                <option value="minimal">Obsidian Minimal</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; opacity:0.75; margin-bottom:4px;">Acento</label>
+              <input type="color" id="og-accent" value="#e11900" style="width:100%; height:38px; border:1px solid var(--border); border-radius:8px; background:transparent; cursor:pointer;">
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; opacity:0.75; margin-bottom:4px;">Fondo</label>
+              <input type="color" id="og-bg" value="#090b10" style="width:100%; height:38px; border:1px solid var(--border); border-radius:8px; background:transparent; cursor:pointer;">
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.02);">
+            <span style="font-size:13px; font-weight:600;">Captura / Imagen lateral (opcional)</span>
+            <div style="display:flex; gap:6px;">
+              <label class="btn btn-secondary" style="padding:6px 12px; font-size:12px; cursor:pointer; margin:0;">
+                Subir imagen
+                <input type="file" id="og-img-input" accept="image/*" hidden>
+              </label>
+              <button type="button" id="og-clear-img" class="btn btn-secondary" style="padding:6px 10px; font-size:12px; display:none;">Quitar</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="padding:14px; border-radius:16px; background:rgba(0,0,0,0.3); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:12px;">
+            <canvas id="og-canvas" width="1200" height="630" style="width:100%; height:auto; border-radius:10px; border:1px solid rgba(255,255,255,0.1);"></canvas>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%;">
+              <button type="button" class="btn btn-success og-dl-btn" data-format="webp" style="flex:1; min-width:110px;">Descargar WebP</button>
+              <button type="button" class="btn btn-primary og-dl-btn" data-format="png" style="flex:1; min-width:110px;">Descargar PNG</button>
+            </div>
+          </div>
+
+          <div style="padding:12px 14px; border-radius:12px; background:rgba(0,0,0,0.35); border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:12px; font-weight:700; opacity:0.8;">Metaetiquetas HTML (&lt;head&gt;)</span>
+              <button type="button" id="og-copy-meta" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;">Copiar código</button>
+            </div>
+            <pre id="og-meta-code" style="margin:0; font-size:11px; color:#38bdf8; overflow-x:auto; line-height:1.45;"></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <span><strong>KATHAROS Studio</strong> <span class="ver-tag">v1.0</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+  <div id="toast" class="toast"></div>
+  <script src="og-studio.js"></script>
+</body>
+</html>
