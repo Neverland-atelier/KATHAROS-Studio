@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/L%C3%B3gica-JavaScript_ES6-0284C7?style=flat-square&labelColor=0F172A&logo=javascript&logoColor=FACC15" alt="JavaScript">
   <img src="https://img.shields.io/badge/Atm%C3%B3sferas-Studio_Cyan_%7C_Neon-D97706?style=flat-square&labelColor=0F172A&logo=css3&logoColor=FBBF24" alt="Atmósferas">
   <img src="https://img.shields.io/badge/Privacidad-100%25_Local-0D9488?style=flat-square&labelColor=0F172A" alt="Privacidad">
-  <img src="https://shields.ioPWA-Instalable_Offline-06B6D4?style=flat-square&labelColor=0F172A" alt="PWA">
+  <img src="https://img.shields.io/badge/PWA-Instalable_Offline-06B6D4?style=flat-square&labelColor=0F172A" alt="PWA">
 </p>
 
 
@@ -49,14 +49,14 @@
 
 | Herramienta | Función principal | Salida |
 | :--- | :--- | :--- |
-| **Ajustador de Proporciones** | Encuadre `1:1`, `4:5`, `9:16` y `16:9` con extracción automática de color | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
-| **Compresor & Escala** | Reduce peso en MB y ajusta resoluciones en lote sin perder nitidez | <img src="https://shields.ioLote_%2B_ZIP-0284C7?style=flat-square" alt="ZIP"> |
-| **Conversor de Formatos** | Transformación masiva entre formatos modernos con comparador visual | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
-| **Extractor de Paleta** | Extrae colores dominantes y tonos exactos con cuentagotas | <img src="https://shields.ioHEX_%7C_RGB-D97706?style=flat-square" alt="Colores"> |
-| **Generador de Códigos QR** | QR personalizados para URL, Wi-Fi, WhatsApp y texto con logo central | <img src="https://shields.ioWebP_%7C_PNG_%7C_JPG-0D9488?style=flat-square" alt="QR"> |
-| **Generador de Favicons** | Kit completo para navegadores, iOS, Android/PWA y etiquetas `<head>` | <img src="https://shields.ioKit_PWA_%2B_ZIP-0284C7?style=flat-square" alt="PWA"> |
-| **Generador Open Graph & SEO** | Tarjetas sociales `1200 × 630 px` y metaetiquetas HTML listas para copiar | <img src="https://shields.io1200x630_%2B_Meta-D97706?style=flat-square" alt="SEO"> |
-| **Limpiador EXIF** | Elimina ubicación GPS, cámara y metadatos ocultos antes de compartir | <img src="https://shields.io0_Metadatos-0D9488?style=flat-square" alt="EXIF"> |
+| **Ajustador de Proporciones** | Encuadre `1:1`, `4:5`, `9:16` y `16:9` con extracción automática de color | <img src="https://img.shields.io/badge/WebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
+| **Compresor & Escala** | Reduce peso en MB y ajusta resoluciones en lote sin perder nitidez | <img src="https://img.shields.io/badge/Lote_%2B_ZIP-0284C7?style=flat-square" alt="ZIP"> |
+| **Conversor de Formatos** | Transformación masiva entre formatos modernos con comparador visual | <img src="https://img.shields.io/badge/WebP_%7C_PNG_%7C_JPG-06B6D4?style=flat-square" alt="Formatos"> |
+| **Extractor de Paleta** | Extrae colores dominantes y tonos exactos con cuentagotas | <img src="https://img.shields.io/badge/HEX_%7C_RGB-D97706?style=flat-square" alt="Colores"> |
+| **Generador de Códigos QR** | QR personalizados para URL, Wi-Fi, WhatsApp y texto con logo central | <img src="https://img.shields.io/badge/WebP_%7C_PNG_%7C_JPG-0D9488?style=flat-square" alt="QR"> |
+| **Generador de Favicons** | Kit completo para navegadores, iOS, Android/PWA y etiquetas `<head>` | <img src="https://img.shields.io/badge/Kit_PWA_%2B_ZIP-0284C7?style=flat-square" alt="PWA"> |
+| **Generador Open Graph & SEO** | Tarjetas sociales `1200 × 630 px` y metaetiquetas HTML listas para copiar | <img src="https://img.shields.io/badge/1200x630_%2B_Meta-D97706?style=flat-square" alt="SEO"> |
+| **Limpiador EXIF** | Elimina ubicación GPS, cámara y metadatos ocultos antes de compartir | <img src="https://img.shields.io/badge/0_Metadatos-0D9488?style=flat-square" alt="EXIF"> |
 
 ---
 
