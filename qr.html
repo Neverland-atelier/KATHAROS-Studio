@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Códigos QR • KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="qrcode.min.js"></script>
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <div class="tools-dropdown">
+          <button type="button" class="tools-drop-btn" aria-expanded="false">
+            <span>Herramientas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tools-drop-menu">
+            <a href="conversor.html" class="drop-item">
+              <span class="drop-title">Conversor de Formatos</span>
+              <span class="drop-sub">WebP, JPG, PNG en lote + ZIP</span>
+            </a>
+            <a href="compresor.html" class="drop-item">
+              <span class="drop-title">Compresor & Escala</span>
+              <span class="drop-sub">Reduce MB y ajusta resoluciones</span>
+            </a>
+            <a href="paleta.html" class="drop-item">
+              <span class="drop-title">Extractor de Paleta</span>
+              <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
+            </a>
+            <a href="privacidad.html" class="drop-item">
+              <span class="drop-title">Limpiador EXIF</span>
+              <span class="drop-sub">Elimina GPS y metadatos ocultos</span>
+            </a>
+            <a href="favicons.html" class="drop-item">
+              <span class="drop-title">Generador de Favicons</span>
+              <span class="drop-sub">Pack PWA, iOS y etiquetas HTML</span>
+            </a>
+            <a href="qr.html" class="drop-item">
+              <span class="drop-title">Generador de Códigos QR</span>
+              <span class="drop-sub">URL, Wi-Fi, WhatsApp en WebP/PNG</span>
+            </a>
+          </div>
+        </div>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
