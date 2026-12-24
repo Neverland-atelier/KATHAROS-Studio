@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajustador de Proporciones • KATHAROS Studio</title>
+  <link id="dynamic-favicon" rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <nav class="navbar glass-nav">
+    <div class="nav-container">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V5.5C4 4.67157 4.67157 4 5.5 4H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 4H18.5C19.3284 4 20 4.67157 20 5.5V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M20 16V18.5C20 19.3284 19.3284 20 18.5 20H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M8 20H5.5C4.67157 20 4 19.3284 4 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M12 6.5L13.45 10.55L17.5 12L13.45 13.45L12 17.5L10.55 13.45L6.5 12L10.55 10.55L12 6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>KATHAROS</strong></span>
+        <span class="brand-badge">STUDIO</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <div class="tools-dropdown">
+          <button type="button" class="tools-drop-btn" aria-expanded="false">
+            <span>Herramientas</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="tools-drop-menu">
+            <a href="conversor.html" class="drop-item">
+              <span class="drop-title">Conversor de Formatos</span>
+              <span class="drop-sub">WebP, JPG, PNG en lote + ZIP</span>
+            </a>
+            <a href="compresor.html" class="drop-item">
+              <span class="drop-title">Compresor & Escala</span>
+              <span class="drop-sub">Reduce MB y ajusta resoluciones</span>
+            </a>
+            <a href="paleta.html" class="drop-item">
+              <span class="drop-title">Extractor de Paleta</span>
+              <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
+            </a>
+            <a href="privacidad.html" class="drop-item">
+              <span class="drop-title">Limpiador EXIF</span>
+              <span class="drop-sub">Elimina GPS y metadatos ocultos</span>
+            </a>
+            <a href="favicons.html" class="drop-item">
+              <span class="drop-title">Generador de Favicons</span>
+              <span class="drop-sub">Pack PWA, iOS y etiquetas HTML</span>
+            </a>
+            <a href="recortador.html" class="drop-item">
+              <span class="drop-title">Ajustador de Proporciones</span>
+              <span class="drop-sub">Encuadre 1:1, 4:5, 9:16 y 16:9</span>
+            </a>
+            <a href="qr.html" class="drop-item">
+              <span class="drop-title">Generador de Códigos QR</span>
+              <span class="drop-sub">URL, Wi-Fi, WhatsApp en WebP/PNG</span>
+            </a>
+          </div>
+        </div>
+        <span class="nav-divider"></span>
+        <button type="button" id="theme-toggle" class="theme-btn" title="Cambiar paleta de color">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Neon / Chic</span>
+        </button>
+        <span class="status-text"><span class="dot-live"></span> 100% Local</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="creative-hero compact-hero">
+    <div class="eyebrow-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+      <span>Redes Sociales • Encuadre Sin Pérdida de Calidad</span>
+    </div>
+    <h1>Ajusta tus imágenes a <br><span class="hero-highlight">cualquier proporción social</span></h1>
+    <p>Adapta fotos a 1:1, 4:5, 9:16 o 16:9 recortando o encajando con bordes limpios, listo para descargar en WebP o PNG.</p>
+  </header>
+
+  <main class="app-wrapper">
+    <div class="app-card">
+      <div class="drop-zone" id="crop-drop">
+        <div class="drop-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p><strong>Arrastra tu imagen aquí</strong>, haz clic o pega con <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+        <span class="hint">Soporta JPG, PNG, WebP y AVIF • Procesamiento 100% local</span>
+        <input type="file" id="crop-input" accept="image/*" hidden>
+      </div>
+
+      <div id="crop-workspace" style="display: none; margin-top: 18px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;" id="ratio-tabs">
+          <button type="button" class="btn btn-primary ratio-btn active" data-w="1080" data-h="1080">1:1 Cuadrado</button>
+          <button type="button" class="btn btn-secondary ratio-btn" data-w="1080" data-h="1350">4:5 Post IG</button>
+          <button type="button" class="btn btn-secondary ratio-btn" data-w="1080" data-h="1920">9:16 Historia / Reels</button>
+          <button type="button" class="btn btn-secondary ratio-btn" data-w="1920" data-h="1080">16:9 Portada / YT</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Modo de ajuste</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="button" class="btn btn-primary fit-btn active" data-fit="contain">Encajar completa</button>
+                <button type="button" class="btn btn-secondary fit-btn" data-fit="cover">Llenar (Recortar)</button>
+              </div>
+            </div>
+
+            <div id="bg-controls" style="display: flex; flex-direction: column; gap: 10px;">
+              <label style="display:block; font-size:13px; font-weight:600;">Relleno de bordes</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; align-items: center;">
+                <button type="button" class="btn btn-primary bgmode-btn active" data-bg="auto">Color de la foto</button>
+                <button type="button" class="btn btn-secondary bgmode-btn" data-bg="solid">Color manual</button>
+                <input type="color" id="crop-bg-color" value="#090b10" style="width:100%; height:38px; border:1px solid var(--border); border-radius:8px; background:transparent; cursor:pointer;">
+              </div>
+            </div>
+
+            <div>
+              <div class="label-row">
+                <label for="crop-padding">Margen interior</label>
+                <span class="quality-badge"><strong id="crop-pad-val">0</strong> %</span>
+              </div>
+              <input type="range" id="crop-padding" min="0" max="20" value="0">
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="crop-new-btn" style="margin-top: 6px;">Cambiar imagen</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center; gap:14px; padding:18px; border-radius:16px; background:rgba(0,0,0,0.3); border:1px solid var(--border);">
+            <canvas id="crop-canvas" style="max-width:100%; max-height:320px; border-radius:10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);"></canvas>
+            <span id="crop-dim-label" style="font-size:12px; opacity:0.75;">1080 × 1080 px</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%;">
+              <button type="button" class="btn btn-success crop-dl-btn" data-format="webp" style="flex:1; min-width:95px;">WebP</button>
+              <button type="button" class="btn btn-primary crop-dl-btn" data-format="png" style="flex:1; min-width:95px;">PNG</button>
+              <button type="button" class="btn btn-secondary crop-dl-btn" data-format="jpeg">JPG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <span><strong>KATHAROS Studio</strong> <span class="ver-tag">v1.0</span> • HTML5 Canvas & Local Engine</span>
+      <a href="https://github.com" target="_blank" rel="noopener">Neverland-Atelier ↗</a>
+    </div>
+  </footer>
+  <div id="toast" class="toast"></div>
+  <script src="recortador.js"></script>
+</body>
+</html>
