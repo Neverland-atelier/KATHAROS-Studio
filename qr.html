@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador de Códigos QR • KATHAROS Studio</title>
+  <title>Generador de Códigos QR y de Barras • KATHAROS Studio</title>
   <link id="dynamic-favicon" rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="qrcode.min.js"></script>
+  <script defer src="JsBarcode.all.min.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#090b10">
 </head>
@@ -36,7 +37,7 @@
             <span>Herramientas</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-                    <div class="tools-drop-menu">
+          <div class="tools-drop-menu">
             <a href="recortador.html" class="drop-item">
               <span class="drop-title">Ajustador de Proporciones</span>
               <span class="drop-sub">Encuadre 1:1, 4:5, 9:16 y 16:9</span>
@@ -54,8 +55,8 @@
               <span class="drop-sub">Tonos HEX/RGB y cuentagotas</span>
             </a>
             <a href="qr.html" class="drop-item">
-              <span class="drop-title">Generador de Códigos QR</span>
-              <span class="drop-sub">URL, Wi-Fi, WhatsApp en WebP/PNG</span>
+              <span class="drop-title">Códigos QR y de Barras</span>
+              <span class="drop-sub">QR y Barras (EAN, CODE128) en WebP/PNG</span>
             </a>
             <a href="favicons.html" class="drop-item">
               <span class="drop-title">Generador de Favicons</span>
@@ -80,68 +81,113 @@
       </div>
     </div>
   </nav>
-
   <header class="creative-hero compact-hero">
     <div class="eyebrow-badge">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3v1h-3zm-4 4h1v3h-1z"/></svg>
       <span>Utilidad Rápida • Renderizado Vectorial en Canvas</span>
     </div>
-    <h1>Genera códigos QR <br><span class="hero-highlight">personalizados en WebP y PNG</span></h1>
-    <p>Crea códigos QR de alta resolución para enlaces, redes Wi-Fi, WhatsApp o texto con logotipo central, 100% en tu navegador.</p>
+    <h1>Genera códigos QR y de barras <br><span class="hero-highlight">personalizados en WebP y PNG</span></h1>
+    <p>Alterna entre códigos QR de alta resolución o códigos de barras estándar (CODE128, EAN-13, UPC) 100% en tu navegador.</p>
   </header>
 
   <main class="app-wrapper">
     <div class="app-card">
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;" id="qr-mode-tabs">
-        <button type="button" class="btn btn-primary qr-tab active" data-mode="url">Enlace / URL</button>
-        <button type="button" class="btn btn-secondary qr-tab" data-mode="wifi">Red Wi-Fi</button>
-        <button type="button" class="btn btn-secondary qr-tab" data-mode="wa">WhatsApp</button>
-        <button type="button" class="btn btn-secondary qr-tab" data-mode="text">Texto libre</button>
+      <div style="display: flex; gap: 10px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border);" id="code-engine-tabs">
+        <button type="button" class="btn btn-primary engine-tab active" data-engine="qr" style="flex: 1; justify-content: center;">Código QR</button>
+        <button type="button" class="btn btn-secondary engine-tab" data-engine="barcode" style="flex: 1; justify-content: center;">Código de Barras</button>
       </div>
+
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; align-items: start;">
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div id="panel-url" class="qr-panel">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">URL o enlace destino</label>
-            <input type="url" id="qr-url-input" value="https://github.io" placeholder="https://tusitio.com" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
-          </div>
-          <div id="panel-wifi" class="qr-panel" style="display:none; flex-direction:column; gap:10px;">
-            <div>
-              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Nombre de la red (SSID)</label>
-              <input type="text" id="qr-wifi-ssid" placeholder="Ej. MiWiFi_5G" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+
+          <div id="qr-controls-group" style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="qr-mode-tabs">
+              <button type="button" class="btn btn-primary qr-tab active" data-mode="url">Enlace / URL</button>
+              <button type="button" class="btn btn-secondary qr-tab" data-mode="wifi">Red Wi-Fi</button>
+              <button type="button" class="btn btn-secondary qr-tab" data-mode="wa">WhatsApp</button>
+              <button type="button" class="btn btn-secondary qr-tab" data-mode="text">Texto libre</button>
             </div>
-            <div style="display:grid; grid-template-columns: 1fr 120px; gap:10px;">
+
+            <div id="panel-url" class="qr-panel">
+              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">URL o enlace destino</label>
+              <input type="url" id="qr-url-input" value="https://github.com" placeholder="https://tusitio.com" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+            </div>
+
+            <div id="panel-wifi" class="qr-panel" style="display:none; flex-direction:column; gap:10px;">
               <div>
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Contraseña</label>
-                <input type="text" id="qr-wifi-pass" placeholder="Clave del Wi-Fi" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Nombre de la red (SSID)</label>
+                <input type="text" id="qr-wifi-ssid" placeholder="Ej. MiWiFi_5G" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 120px; gap:10px;">
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Contraseña</label>
+                  <input type="text" id="qr-wifi-pass" placeholder="Clave del Wi-Fi" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Seguridad</label>
+                  <select id="qr-wifi-type" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:#11151f; color:inherit; font-size:14px;">
+                    <option value="WPA" selected>WPA/WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">Abierta</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div id="panel-wa" class="qr-panel" style="display:none; flex-direction:column; gap:10px;">
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Número de WhatsApp (con código de país)</label>
+                <input type="tel" id="qr-wa-phone" placeholder="Ej. 573001234567" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
               </div>
               <div>
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Seguridad</label>
-                <select id="qr-wifi-type" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:#11151f; color:inherit; font-size:14px;">
-                  <option value="WPA" selected>WPA/WPA2</option>
-                  <option value="WEP">WEP</option>
-                  <option value="nopass">Abierta</option>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Mensaje inicial (opcional)</label>
+                <input type="text" id="qr-wa-msg" placeholder="Hola, vengo desde tu QR" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+              </div>
+            </div>
+
+            <div id="panel-text" class="qr-panel" style="display:none;">
+              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Texto o nota</label>
+              <textarea id="qr-text-input" rows="3" placeholder="Escribe cualquier texto aquí..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px; resize:vertical;"></textarea>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.02);">
+              <span style="font-size:13px; font-weight:600;">Logotipo central (opcional)</span>
+              <div style="display:flex; gap:6px;">
+                <label class="btn btn-secondary" style="padding:6px 12px; font-size:12px; cursor:pointer; margin:0;">
+                  Subir logo
+                  <input type="file" id="qr-logo-input" accept="image/*" hidden>
+                </label>
+                <button type="button" id="qr-clear-logo" class="btn btn-secondary" style="padding:6px 10px; font-size:12px; display:none;">Quitar</button>
+              </div>
+            </div>
+          </div>
+          <div id="barcode-controls-group" style="display: none; flex-direction: column; gap: 12px;">
+            <div style="display:grid; grid-template-columns: 1fr 150px; gap:10px;">
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Contenido / Código</label>
+                <input type="text" id="bc-value-input" value="KATHAROS-2026" placeholder="Ej. 7701234567890" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Estándar</label>
+                <select id="bc-format-select" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:#11151f; color:inherit; font-size:13px;">
+                  <option value="CODE128" selected>CODE 128</option>
+                  <option value="EAN13">EAN-13 (12-13 díg.)</option>
+                  <option value="UPC">UPC-A (11-12 díg.)</option>
+                  <option value="CODE39">CODE 39</option>
+                  <option value="ITF14">ITF-14 (14 díg.)</option>
                 </select>
               </div>
             </div>
-          </div>
-          <div id="panel-wa" class="qr-panel" style="display:none; flex-direction:column; gap:10px;">
-            <div>
-              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Número de WhatsApp (con código de país)</label>
-              <input type="tel" id="qr-wa-phone" placeholder="Ej. 573001234567" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
-            </div>
-            <div>
-              <label style="display:block; font-size:13px; font-weight:600; margin-bottom:5px;">Mensaje inicial (opcional)</label>
-              <input type="text" id="qr-wa-msg" placeholder="Hola, vengo desde tu QR" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px;">
-            </div>
-          </div>
-          <div id="panel-text" class="qr-panel" style="display:none;">
-            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Texto o nota</label>
-            <textarea id="qr-text-input" rows="3" placeholder="Escribe cualquier texto aquí..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:14px; resize:vertical;"></textarea>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none;">
+              <input type="checkbox" id="bc-show-text" checked style="accent-color: var(--accent);">
+              <span>Mostrar texto legible debajo de las barras</span>
+            </label>
+            <p id="bc-error-msg" style="display:none; color:#f87171; font-size:12px; margin:0;">El valor ingresado no cumple con la longitud o caracteres del estándar elegido.</p>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding-top: 6px;">
             <div>
-              <label style="display:block; font-size:12px; opacity:0.8; margin-bottom:4px;">Color QR</label>
+              <label style="display:block; font-size:12px; opacity:0.8; margin-bottom:4px;">Color código</label>
               <input type="color" id="qr-fg-color" value="#090b10" style="width:100%; height:38px; border:1px solid var(--border); border-radius:8px; background:transparent; cursor:pointer;">
             </div>
             <div>
@@ -151,28 +197,18 @@
             <div>
               <label style="display:block; font-size:12px; opacity:0.8; margin-bottom:4px;">Resolución</label>
               <select id="qr-size-select" style="width:100%; height:38px; padding:0 8px; border-radius:8px; border:1px solid var(--border); background:#11151f; color:inherit; font-size:13px;">
-                <option value="512">512 px</option>
-                <option value="1024" selected>1024 px</option>
-                <option value="2048">2048 px</option>
+                <option value="512">Estándar (1x)</option>
+                <option value="1024" selected>Alta (2x)</option>
+                <option value="2048">Ultra HD (4x)</option>
               </select>
-            </div>
-          </div>
-
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.02);">
-            <span style="font-size:13px; font-weight:600;">Logotipo central (opcional)</span>
-            <div style="display:flex; gap:6px;">
-              <label class="btn btn-secondary" style="padding:6px 12px; font-size:12px; cursor:pointer; margin:0;">
-                Subir logo
-                <input type="file" id="qr-logo-input" accept="image/*" hidden>
-              </label>
-              <button type="button" id="qr-clear-logo" class="btn btn-secondary" style="padding:6px 10px; font-size:12px; display:none;">Quitar</button>
             </div>
           </div>
         </div>
 
         <div style="display:flex; flex-direction:column; align-items:center; gap:14px; padding:18px; border-radius:16px; background:rgba(0,0,0,0.3); border:1px solid var(--border);">
-          <canvas id="qr-final-canvas" width="1024" height="1024" style="width:230px; height:230px; border-radius:12px; background:#ffffff;"></canvas>
+          <canvas id="qr-final-canvas" width="1024" height="1024" style="width:230px; height:230px; object-fit:contain; border-radius:12px; background:#ffffff;"></canvas>
           <div id="qr-temp-holder" style="display:none;"></div>
+          <canvas id="bc-temp-canvas" style="display:none;"></canvas>
           <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%;">
             <button type="button" class="btn btn-success qr-dl-btn" data-format="webp" style="flex:1; min-width:95px;">WebP</button>
             <button type="button" class="btn btn-primary qr-dl-btn" data-format="png" style="flex:1; min-width:95px;">PNG</button>

@@ -16,6 +16,7 @@ const ASSETS = [
   './qr.html',
   './qr.js',
   './qrcode.min.js',
+  './JsBarcode.all.min.js',
   './favicons.html',
   './favicons.js',
   './og-studio.html',
