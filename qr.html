@@ -182,6 +182,17 @@
               <input type="checkbox" id="bc-show-text" checked style="accent-color: var(--accent);">
               <span>Mostrar texto legible debajo de las barras</span>
             </label>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,0.02);">
+              <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; flex:1;">
+                <input type="checkbox" id="bc-editorial-mode" checked style="accent-color: var(--accent);">
+                <span>Estilo Revista (Vogue)</span>
+              </label>
+              <input type="text" id="bc-issue-num" value="01" maxlength="2" placeholder="Ed." title="Suplemento de edición (2 dígitos)" style="width:54px; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:inherit; font-size:13px; text-align:center;">
+              <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;">
+                <input type="checkbox" id="bc-transparent-bg" style="accent-color: var(--accent);">
+                <span>Sin fondo</span>
+              </label>
+            </div>
             <p id="bc-error-msg" style="display:none; color:#f87171; font-size:12px; margin:0;">El valor ingresado no cumple con la longitud o caracteres del estándar elegido.</p>
           </div>
 

@@ -78,18 +78,49 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof JsBarcode === 'undefined') return;
     const scaleFactor = (parseInt(sizeSelect.value, 10) || 1024) / 512;
     const fg = fgColorInput.value, bg = bgColorInput.value;
-    const fmt = bcFormatSelect.value, val = bcValueInput.value.trim() || 'KATHAROS-2026';
-    finalCanvas.style.width = '100%'; finalCanvas.style.height = '180px';
+    const fmt = bcFormatSelect.value, val = bcValueInput.value.trim() || '977260910001';
+    const isEd = document.getElementById('bc-editorial-mode')?.checked;
+    const isTrans = document.getElementById('bc-transparent-bg')?.checked;
+    const issueNum = (document.getElementById('bc-issue-num')?.value || '01').padStart(2, '0').slice(0, 2);
+
+    finalCanvas.style.width = '100%';
+    finalCanvas.style.height = isEd ? '135px' : '180px';
+    finalCanvas.style.background = isTrans ? 'repeating-conic-gradient(#1e2433 0% 25%, #141824 0% 50%) 50% / 16px 16px' : bg;
+
     try {
       JsBarcode(bcTempCanvas, val, {
-        format: fmt, lineColor: fg, background: bg,
-        width: 2 * scaleFactor, height: 85 * scaleFactor,
-        fontSize: 16 * scaleFactor, margin: 16 * scaleFactor,
+        format: fmt, lineColor: fg, background: 'rgba(0,0,0,0)',
+        width: (isEd ? 1.8 : 2) * scaleFactor,
+        height: (isEd ? 46 : 85) * scaleFactor,
+        fontSize: (isEd ? 13 : 16) * scaleFactor,
+        font: 'monospace',
+        margin: (isEd ? 10 : 16) * scaleFactor,
         displayValue: bcShowText.checked
       });
       bcErrorMsg.style.display = 'none';
-      finalCanvas.width = bcTempCanvas.width; finalCanvas.height = bcTempCanvas.height;
-      finalCanvas.getContext('2d').drawImage(bcTempCanvas, 0, 0);
+      const extraW = isEd ? Math.round(58 * scaleFactor) : 0;
+      finalCanvas.width = bcTempCanvas.width + extraW;
+      finalCanvas.height = bcTempCanvas.height;
+      const ctx = finalCanvas.getContext('2d');
+      ctx.clearRect(0, 0, finalCanvas.width, finalCanvas.height);
+      if (!isTrans) { ctx.fillStyle = bg; ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height); }
+      ctx.drawImage(bcTempCanvas, 0, 0);
+
+      if (isEd) {
+        const sx = bcTempCanvas.width - Math.round(4 * scaleFactor);
+        const topY = Math.round(24 * scaleFactor);
+        const barH = Math.round(38 * scaleFactor);
+        ctx.fillStyle = fg;
+        ctx.font = `bold ${Math.round(11 * scaleFactor)}px monospace`;
+        ctx.fillText(issueNum, sx + Math.round(8 * scaleFactor), topY - Math.round(4 * scaleFactor));
+        const pattern = [1, 1, 2, 1, 1, 2, 1, 2, 1];
+        let curX = sx + Math.round(4 * scaleFactor);
+        pattern.forEach((w, i) => {
+          const bw = Math.round(w * 1.4 * scaleFactor);
+          if (i % 2 === 0) ctx.fillRect(curX, topY, bw, barH);
+          curX += bw;
+        });
+      }
     } catch { bcErrorMsg.style.display = 'block'; }
   }
 
@@ -111,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.entries(panels).forEach(([k, el]) => { el.style.display = k === currentMode ? 'flex' : 'none'; });
     renderQR();
   }));
-  [urlInput, wifiSsid, wifiPass, wifiType, waPhone, waMsg, textInput, fgColorInput, bgColorInput, sizeSelect, bcValueInput, bcFormatSelect, bcShowText].forEach(el => {
+  [urlInput, wifiSsid, wifiPass, wifiType, waPhone, waMsg, textInput, fgColorInput, bgColorInput, sizeSelect, bcValueInput, bcFormatSelect, bcShowText, document.getElementById("bc-editorial-mode"), document.getElementById("bc-issue-num"), document.getElementById("bc-transparent-bg")].filter(Boolean).forEach(el => {
     el.addEventListener('input', renderActiveCode); el.addEventListener('change', renderActiveCode);
   });
 
